@@ -84,7 +84,7 @@ class ScreenshotTest {
 
     private lateinit var app: JustNewsApp
     private lateinit var vm: AppViewModel
-    private lateinit var firstArticleId: Long
+    private var firstArticleId: Long = 0L
 
     private val outDir = File("build/screenshots").apply { mkdirs() }
 
