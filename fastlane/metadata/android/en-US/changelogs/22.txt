@@ -1,0 +1,3 @@
+• The widget's refresh button works again
+• Lighter widget: headline, source and logo
+• New widget settings: categories, only unread, number and length of headlines, logos
