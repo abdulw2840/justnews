@@ -312,6 +312,10 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
             sb.append(" AND f.category = ?")
             args += it
         }
+        if (f.categories.isNotEmpty()) {
+            sb.append(" AND f.category IN (").append(f.categories.joinToString(",") { "?" }).append(")")
+            args += f.categories
+        }
         if (f.feedIds.isNotEmpty()) sb.append(" AND a.feed_id IN (").append(f.feedIds.joinToString(",")).append(")")
         if (f.range != TimeRange.ANY) {
             sb.append(" AND a.published >= ?")

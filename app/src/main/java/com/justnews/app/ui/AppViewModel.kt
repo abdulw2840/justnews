@@ -208,6 +208,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Changes a widget choice and redraws the widget straight away. */
+    fun updateWidget(transform: (Settings) -> Settings) {
+        viewModelScope.launch {
+            store.update(transform)
+            com.justnews.app.widget.Widgets.updateAll(getApplication<Application>())
+        }
+    }
+
+    /** Asks the launcher to place the widget; explains the manual way when it can't. */
+    fun pinWidget() {
+        viewModelScope.launch {
+            val ok = runCatching {
+                androidx.glance.appwidget.GlanceAppWidgetManager(getApplication<Application>())
+                    .requestPinGlanceAppWidget(com.justnews.app.widget.HeadlinesWidgetReceiver::class.java)
+            }.getOrDefault(false)
+            if (!ok) say("Your launcher can't add it from here. Long-press the home screen, open Widgets and find Just News.")
+        }
+    }
+
     /** Picks the country whose news sources are on (null = none). Also answers the first-start question. */
     fun chooseCountry(country: String?) {
         val old = settings.value.country

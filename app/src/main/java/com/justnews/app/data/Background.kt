@@ -34,8 +34,10 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (_: Exception) {
             Result.retry()
         } finally {
-            com.justnews.app.widget.Widgets.setRefreshing(applicationContext, false)
-            com.justnews.app.widget.Widgets.updateAll(applicationContext)
+            if (!isStopped) {
+                com.justnews.app.widget.Widgets.setRefreshing(applicationContext, false)
+                com.justnews.app.widget.Widgets.updateAll(applicationContext)
+            }
         }
     }
 }

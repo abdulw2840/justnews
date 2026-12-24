@@ -41,6 +41,9 @@ class DbMigrationTest {
         db.setFeedIcon(old.id, "https://old.example/apple-touch-icon.png")
         assertEquals("https://old.example/apple-touch-icon.png", db.article(42)?.logo)
         assertTrue(db.feedsWithoutLogo().none { it.first == old.id })
+        // The widget's category choice.
+        assertEquals(1, db.articles(com.justnews.app.data.ArticleFilter(categories = setOf("World", "Tech")), 10).size)
+        assertEquals(0, db.articles(com.justnews.app.data.ArticleFilter(categories = setOf("Tech")), 10).size)
         // Country news: nothing on by default, one country at a time.
         assertEquals(0, db.feeds().count { it.category == "India" })
         db.switchCountry(null, "Pakistan")

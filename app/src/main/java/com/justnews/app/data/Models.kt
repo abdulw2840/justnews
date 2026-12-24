@@ -59,6 +59,8 @@ enum class SortOrder(val label: String) { NEWEST("Newest first"), OLDEST("Oldest
 
 data class ArticleFilter(
     val category: String? = null,
+    /** Any of these categories (empty = no limit). Used by the widget. */
+    val categories: Set<String> = emptySet(),
     val feedIds: Set<Long> = emptySet(),
     val range: TimeRange = TimeRange.ANY,
     val unreadOnly: Boolean = false,

@@ -28,6 +28,12 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.MarkEmailUnread
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.automirrored.rounded.ShortText
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
+import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -246,6 +252,8 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
                     ),
                 )
             }
+
+            item { WidgetGroup(vm) }
 
             item {
                 Group(
@@ -525,6 +533,59 @@ private fun LicencesDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+/** What the home-screen widget shows. Every change redraws the widget at once. */
+@Composable
+private fun WidgetGroup(vm: AppViewModel) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val categories by vm.categories.collectAsStateWithLifecycle()
+    Group(
+        "Home-screen widget",
+        listOf(
+            { s ->
+                ChoiceItem(s, Icons.Rounded.Widgets, "Categories") {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterChip(
+                            selected = settings.widgetCategories.isEmpty(),
+                            onClick = { vm.updateWidget { it.copy(widgetCategories = emptySet()) } },
+                            label = { Text("All") },
+                        )
+                        // Categories picked earlier stay listed even if their sources are off now, so they can be unpicked.
+                        (categories + settings.widgetCategories.filter { it !in categories }).forEach { c ->
+                            val on = c in settings.widgetCategories
+                            FilterChip(
+                                selected = on,
+                                onClick = { vm.updateWidget { st -> st.copy(widgetCategories = if (on) st.widgetCategories - c else st.widgetCategories + c) } },
+                                label = { Text(c) },
+                            )
+                        }
+                    }
+                }
+            },
+            { s ->
+                SwitchRow(s, Icons.Rounded.MarkEmailUnread, "Only unread stories", "Stories you've read leave the widget", settings.widgetUnreadOnly) { c ->
+                    vm.updateWidget { it.copy(widgetUnreadOnly = c) }
+                }
+            },
+            { s ->
+                ChoiceItem(s, Icons.Rounded.FormatListNumbered, "Number of headlines") {
+                    ConnectedChoice(listOf(8, 12, 20), settings.widgetCount, { "$it" }) { n -> vm.updateWidget { it.copy(widgetCount = n) } }
+                }
+            },
+            { s ->
+                ChoiceItem(s, Icons.AutoMirrored.Rounded.ShortText, "Headline length") {
+                    ConnectedChoice(listOf(2, 3), settings.widgetLines, { if (it == 2) "Short" else "Full" }) { n -> vm.updateWidget { it.copy(widgetLines = n) } }
+                }
+            },
+            { s ->
+                SwitchRow(s, Icons.Rounded.Image, "Source logos", "Each source's logo; off shows its initial instead", settings.widgetLogos) { c ->
+                    vm.updateWidget { it.copy(widgetLogos = c) }
+                }
+            },
+            { s -> NavRow(s, Icons.AutoMirrored.Rounded.AddToHomeScreen, "Add the widget", "Place it on your home screen") { vm.pinWidget() } },
+        ),
     )
 }
 

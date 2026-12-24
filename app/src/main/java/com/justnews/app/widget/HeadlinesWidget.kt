@@ -159,7 +159,7 @@ private fun Content(context: Context, data: WidgetData) {
                     .clickable(actionStartActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))),
             ) {
                 Text("Just News", style = TextStyle(color = colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                Text(data.updated, style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
+                Text(data.subtitle, style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
             }
             if (data.refreshing) {
                 Box(GlanceModifier.size(40.dp), contentAlignment = Alignment.Center) {
@@ -181,19 +181,22 @@ private fun Content(context: Context, data: WidgetData) {
                     .clickable(actionStartActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Open Just News to load today's stories", style = TextStyle(color = colors.onSurfaceVariant, fontSize = 14.sp))
+                Text(
+                    if (data.filtered) "No stories match your widget choices yet. Change them in Settings." else "Open Just News to load today's stories",
+                    style = TextStyle(color = colors.onSurfaceVariant, fontSize = 14.sp),
+                )
             }
         } else {
             LazyColumn(GlanceModifier.fillMaxSize()) {
                 // Glance only accepts non-negative ids below 2^62; story ids are 64-bit hashes.
-                items(data.stories, itemId = { it.id and 0x3FFFFFFFFFFFFFFFL }) { s -> StoryCard(context, s) }
+                items(data.stories, itemId = { it.id and 0x3FFFFFFFFFFFFFFFL }) { s -> StoryCard(context, s, data.lines) }
             }
         }
     }
 }
 
 @Composable
-private fun StoryCard(context: Context, s: WidgetStory) {
+private fun StoryCard(context: Context, s: WidgetStory, lines: Int) {
     val colors = GlanceTheme.colors
     Column(GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
         Row(
@@ -209,11 +212,7 @@ private fun StoryCard(context: Context, s: WidgetStory) {
                     Text("  ·  ${s.ago}", style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1)
                 }
                 Spacer(GlanceModifier.height(2.dp))
-                Text(s.title, style = TextStyle(color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 3)
-            }
-            s.thumb?.let { bmp ->
-                Spacer(GlanceModifier.width(10.dp))
-                Image(ImageProvider(bmp), null, GlanceModifier.size(58.dp).cornerRadius(14.dp), contentScale = ContentScale.Crop)
+                Text(s.title, style = TextStyle(color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = lines)
             }
         }
     }

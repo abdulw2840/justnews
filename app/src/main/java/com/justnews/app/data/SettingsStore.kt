@@ -37,6 +37,12 @@ data class Settings(
     val country: String = "",
     /** The first-start country question was answered or skipped. */
     val countryAsked: Boolean = false,
+    /** Widget: categories shown (empty = all), only unread, number of headlines, logos, lines per headline. */
+    val widgetCategories: Set<String> = emptySet(),
+    val widgetUnreadOnly: Boolean = false,
+    val widgetCount: Int = 12,
+    val widgetLogos: Boolean = true,
+    val widgetLines: Int = 3,
     val retentionDays: Int = 14,
     val openIn: OpenMode = OpenMode.READER,
     val fullText: Boolean = true,
@@ -64,6 +70,11 @@ class SettingsStore(private val context: Context) {
         val findPictures = booleanPreferencesKey("find_pictures")
         val country = stringPreferencesKey("country")
         val countryAsked = booleanPreferencesKey("country_asked")
+        val widgetCategories = stringSetPreferencesKey("widget_categories")
+        val widgetUnread = booleanPreferencesKey("widget_unread")
+        val widgetCount = intPreferencesKey("widget_count")
+        val widgetLogos = booleanPreferencesKey("widget_logos")
+        val widgetLines = intPreferencesKey("widget_lines")
         val retention = intPreferencesKey("retention_days")
         val openIn = stringPreferencesKey("open_in")
         val fullText = booleanPreferencesKey("full_text")
@@ -94,6 +105,11 @@ class SettingsStore(private val context: Context) {
             prefs[K.findPictures] = next.findPictures
             prefs[K.country] = next.country
             prefs[K.countryAsked] = next.countryAsked
+            prefs[K.widgetCategories] = next.widgetCategories
+            prefs[K.widgetUnread] = next.widgetUnreadOnly
+            prefs[K.widgetCount] = next.widgetCount
+            prefs[K.widgetLogos] = next.widgetLogos
+            prefs[K.widgetLines] = next.widgetLines
             prefs[K.retention] = next.retentionDays
             prefs[K.openIn] = next.openIn.name
             prefs[K.fullText] = next.fullText
@@ -124,6 +140,11 @@ class SettingsStore(private val context: Context) {
             findPictures = this[K.findPictures] ?: d.findPictures,
             country = this[K.country] ?: d.country,
             countryAsked = this[K.countryAsked] ?: d.countryAsked,
+            widgetCategories = this[K.widgetCategories] ?: d.widgetCategories,
+            widgetUnreadOnly = this[K.widgetUnread] ?: d.widgetUnreadOnly,
+            widgetCount = this[K.widgetCount] ?: d.widgetCount,
+            widgetLogos = this[K.widgetLogos] ?: d.widgetLogos,
+            widgetLines = this[K.widgetLines] ?: d.widgetLines,
             retentionDays = this[K.retention] ?: d.retentionDays,
             openIn = enum(K.openIn, d.openIn),
             fullText = this[K.fullText] ?: d.fullText,
