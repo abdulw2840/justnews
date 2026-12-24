@@ -115,11 +115,13 @@ fun AppRoot(vm: AppViewModel) {
 
         val stack by vm.stack.collectAsStateWithLifecycle()
         val tab by vm.tab.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { com.justnews.app.update.Updates.checkIfDue(context.applicationContext) }
 
         Box(Modifier.fillMaxSize()) {
             Shell(vm, snackbar)
             Overlay(vm, stack.lastOrNull())
         }
+        com.justnews.app.ui.update.UpdatePrompt()
         BackHandler(enabled = stack.isEmpty() && tab != Tab.TODAY) { vm.tab.value = Tab.TODAY }
         BackHandler(enabled = stack.isNotEmpty()) { vm.pop() }
     }

@@ -263,7 +263,7 @@ private fun FeedRow(f: Feed, index: Int, count: Int, vm: AppViewModel, onClick: 
     SegmentedListItem(
         onClick = onClick,
         colors = listColors(), shapes = ListItemDefaults.segmentedShapes(index, count),
-        leadingContent = { SourceAvatar(f.title, size = 40.dp) },
+        leadingContent = { com.justnews.app.ui.common.SourceLogo(f.title, f.icon, true, size = 40.dp) },
         supportingContent = {
             Text(
                 statusLine(f),

@@ -27,6 +27,12 @@ class MainActivity : ComponentActivity() {
 
     /** Lets other apps hand over a feed address: share a link to Just News, or open a feed with it. */
     private fun handle(i: Intent?) {
+        if (i?.action == com.justnews.app.widget.Widgets.ACTION_OPEN_ARTICLE) {
+            val id = i.getLongExtra(com.justnews.app.widget.Widgets.EXTRA_ARTICLE_ID, 0L)
+            if (id != 0L) vm.openFromWidget(id)
+            setIntent(Intent())
+            return
+        }
         val raw = when (i?.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_VIEW -> i.dataString

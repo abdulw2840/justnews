@@ -173,7 +173,7 @@ fun ReaderScreen(vm: AppViewModel) {
                     val heroUrl = ui.image ?: a.image
                     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SourceAvatar(a.feedTitle, size = 32.dp)
+                            com.justnews.app.ui.common.SourceLogo(a.feedTitle, a.logo, imagesAllowed, size = 32.dp)
                             Column {
                                 Text(a.feedTitle, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary)
                                 val by = ui.byline ?: a.author

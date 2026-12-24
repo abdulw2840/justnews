@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class FeedRef(val id: Long, val url: String, val title: String, val site: String?, val etag: String?, val modified: String?)
 
 /** Everything the app stores lives in this one on-device SQLite file. */
-class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 2) {
+class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 3) {
 
     /** Ping whenever stored data changed; lists listen to it and re-read. */
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -40,7 +40,8 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
                 modified TEXT,
                 last_fetch INTEGER NOT NULL DEFAULT 0,
                 last_error TEXT,
-                position INTEGER NOT NULL DEFAULT 0
+                position INTEGER NOT NULL DEFAULT 0,
+                icon TEXT
             )""",
         )
         db.execSQL(
@@ -80,6 +81,10 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
                 if (p.enabled && p.category == "Geopolitics") insertFeed(db, p.url, p.title, null, p.category, true, true, i)
             }
         }
+        if (oldVersion < 3) {
+            // 3: each source's logo (NULL = not looked up yet, '' = none found).
+            db.execSQL("ALTER TABLE feeds ADD COLUMN icon TEXT")
+        }
     }
 
     private fun insertFeed(db: SQLiteDatabase, url: String, title: String, site: String?, category: String, enabled: Boolean, builtin: Boolean, position: Int): Long {
@@ -102,7 +107,8 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         readableDatabase.rawQuery(
             """SELECT f.id, f.url, f.title, f.site, f.category, f.enabled, f.builtin, f.last_fetch, f.last_error,
                 (SELECT COUNT(*) FROM articles a WHERE a.feed_id = f.id),
-                (SELECT COUNT(*) FROM articles a WHERE a.feed_id = f.id AND a.read = 0)
+                (SELECT COUNT(*) FROM articles a WHERE a.feed_id = f.id AND a.read = 0),
+                f.icon
                FROM feeds f WHERE f.url NOT LIKE 'removed:%' ORDER BY f.position, f.title COLLATE NOCASE""",
             null,
         ).use { c ->
@@ -111,6 +117,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
                     id = c.getLong(0), url = c.getString(1), title = c.getString(2), site = c.getStringOrNull(3),
                     category = c.getString(4), enabled = c.getInt(5) == 1, builtin = c.getInt(6) == 1,
                     lastFetch = c.getLong(7), lastError = c.getStringOrNull(8), total = c.getInt(9), unread = c.getInt(10),
+                    icon = c.getStringOrNull(11)?.takeIf { it.isNotEmpty() },
                 )
             }
         }
@@ -259,12 +266,13 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         return added
     }
 
-    private val listColumns = "a.id, a.feed_id, f.title, f.category, a.title, a.summary, a.image, a.link, a.author, a.published, a.read, a.saved"
+    private val listColumns = "a.id, a.feed_id, f.title, f.category, a.title, a.summary, a.image, a.link, a.author, a.published, a.read, a.saved, f.icon"
 
     private fun readArticle(c: Cursor) = Article(
         id = c.getLong(0), feedId = c.getLong(1), feedTitle = c.getString(2), category = c.getString(3),
         title = c.getString(4), summary = c.getString(5), image = c.getStringOrNull(6), link = c.getString(7),
         author = c.getStringOrNull(8), published = c.getLong(9), read = c.getInt(10) == 1, saved = c.getInt(11) == 1,
+        logo = c.getStringOrNull(12)?.takeIf { it.isNotEmpty() },
     )
 
     private fun like(s: String) = "%" + s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
@@ -328,6 +336,21 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         db.execSQL("UPDATE articles SET content = ?, full = 1 WHERE id = ?", arrayOf<Any?>(html, id))
         if (!image.isNullOrBlank()) db.execSQL("UPDATE articles SET image = ? WHERE id = ? AND image IS NULL", arrayOf<Any?>(image, id))
         notifyChanged()
+    }
+
+    /** Active sources whose logo was not looked up yet, with the address of their newest story. */
+    fun feedsWithoutLogo(): List<Triple<Long, String?, String>> {
+        val out = ArrayList<Triple<Long, String?, String>>()
+        readableDatabase.rawQuery(
+            """SELECT f.id, f.site, COALESCE((SELECT a.link FROM articles a WHERE a.feed_id = f.id ORDER BY a.published DESC LIMIT 1), f.url)
+               FROM feeds f WHERE f.enabled = 1 AND f.icon IS NULL AND f.url NOT LIKE 'removed:%'""",
+            null,
+        ).use { c -> while (c.moveToNext()) out += Triple(c.getLong(0), c.getStringOrNull(1), c.getString(2)) }
+        return out
+    }
+
+    fun setFeedIcon(id: Long, icon: String?) {
+        writableDatabase.execSQL("UPDATE feeds SET icon = ? WHERE id = ?", arrayOf<Any?>(icon ?: "", id))
     }
 
     /** Newest stories of active sources that have no picture and were not searched yet. */

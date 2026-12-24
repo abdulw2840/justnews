@@ -28,6 +28,11 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.automirrored.rounded.Send
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -103,7 +108,6 @@ import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.home.BrandMark
 import com.justnews.app.ui.theme.SeedPalette
 
-const val REPO_URL = "https://github.com/abdulw2840/justnews"
 
 private val refreshOptions = listOf(
     0 to "Manual only", 15 to "Every 15 minutes", 30 to "Every 30 minutes", 60 to "Every hour", 120 to "Every 2 hours",
@@ -254,15 +258,7 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
                 )
             }
 
-            item {
-                Group(
-                    "About",
-                    listOf(
-                        { s -> NavRow(s, Icons.Rounded.Code, "Source code", "Open source under GPL-3.0") { Intents.view(context, REPO_URL) } },
-                        { s -> NavRow(s, Icons.Rounded.Info, "Open source licences", "Libraries and fonts used") { dialog = SettingsDialog.Licences } },
-                    ),
-                )
-            }
+            item { AboutSection(onLicences = { dialog = SettingsDialog.Licences }) }
         }
     }
 
@@ -499,6 +495,7 @@ private fun LicencesDialog(onDismiss: () -> Unit) {
                     "Jetpack Compose and Material 3 Expressive" to "Apache 2.0, Google",
                     "Google Sans Flex (typeface)" to "SIL Open Font License 1.1, Google",
                     "Bodoni Moda (icon lettering)" to "SIL Open Font License 1.1, Owen Earl",
+                    "Jetpack Glance (home-screen widget)" to "Apache 2.0, Google",
                     "OkHttp and Okio" to "Apache 2.0, Square",
                     "Coil" to "Apache 2.0, Coil contributors",
                     "Jsoup" to "MIT, Jonathan Hedley",
@@ -514,4 +511,99 @@ private fun LicencesDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
+}
+
+/** Version, update check and reminders, the channel, problem reports and the source. */
+@Composable
+private fun AboutSection(onLicences: () -> Unit) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val release by com.justnews.app.update.Updates.available.collectAsStateWithLifecycle()
+    var auto by remember { mutableStateOf(com.justnews.app.update.Updates.autoCheck(context)) }
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    var lastCheck by remember { mutableStateOf(com.justnews.app.update.Updates.lastCheck(context)) }
+    val r = release
+    val status = when {
+        checking -> "Checking GitHub…"
+        result != null -> result!!
+        r != null -> "Version ${r.version} is available"
+        lastCheck > 0 -> "Up to date  ·  checked " + android.text.format.DateUtils.getRelativeTimeSpanString(lastCheck, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+        else -> "Not checked yet"
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        Text(
+            "About",
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp),
+        )
+        androidx.compose.material3.Card(
+            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    BrandMark(size = 56.dp)
+                    Column {
+                        Text("Just News", style = MaterialTheme.typography.titleLargeEmphasized)
+                        Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text(status, style = MaterialTheme.typography.bodyMedium, color = if (r != null && !checking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (r != null) {
+                        androidx.compose.material3.Button(onClick = { com.justnews.app.ui.update.UpdateUi.open.value = true }) {
+                            Icon(Icons.Rounded.SystemUpdate, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Update to ${r.version}")
+                        }
+                    }
+                    FilledTonalButton(enabled = !checking, onClick = {
+                        scope.launch {
+                            checking = true
+                            result = null
+                            com.justnews.app.update.Updates.markChoiceShown(context)
+                            val res = com.justnews.app.update.Updates.check(context)
+                            checking = false
+                            lastCheck = com.justnews.app.update.Updates.lastCheck(context)
+                            result = when (res) {
+                                is com.justnews.app.update.Updates.Result.Newer -> "Version ${res.release.version} is available"
+                                is com.justnews.app.update.Updates.Result.UpToDate -> "You have the newest version"
+                                is com.justnews.app.update.Updates.Result.Failed -> "Couldn't check: ${res.reason}"
+                            }
+                            if (res is com.justnews.app.update.Updates.Result.Newer) com.justnews.app.ui.update.UpdateUi.open.value = true
+                        }
+                    }) {
+                        if (checking) androidx.compose.material3.LoadingIndicator(Modifier.size(20.dp)) else Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Check now")
+                    }
+                }
+            }
+        }
+        val rows = listOf<@Composable (ListItemShapes) -> Unit>(
+            { s ->
+                SwitchRow(s, Icons.Rounded.Schedule, "Update reminders", "Checks GitHub once a day while the app is open. Only the version number is fetched", auto) { c ->
+                    auto = c
+                    com.justnews.app.update.Updates.setAutoCheck(context, c)
+                    com.justnews.app.update.Updates.markChoiceShown(context)
+                }
+            },
+            { s -> NavRow(s, Icons.AutoMirrored.Rounded.Send, "Telegram channel", "News and updates: @filexFM") { Intents.view(context, com.justnews.app.ui.update.Links.TELEGRAM) } },
+            { s ->
+                NavRow(s, Icons.Rounded.BugReport, "Report a problem", "Opens a new issue on GitHub") {
+                    val body = "**What happened?**\n\n\n**What did you expect?**\n\n\n---\nJust News ${BuildConfig.VERSION_NAME} · Android ${android.os.Build.VERSION.RELEASE}"
+                    Intents.view(context, com.justnews.app.ui.update.Links.ISSUES + "?body=" + java.net.URLEncoder.encode(body, "UTF-8"))
+                }
+            },
+            { s -> NavRow(s, Icons.Rounded.Code, "Source code", "Open source under GPL-3.0") { Intents.view(context, com.justnews.app.ui.update.Links.REPO) } },
+            { s -> NavRow(s, Icons.Rounded.Info, "Open source licences", "Libraries and fonts used", onLicences) },
+        )
+        rows.forEachIndexed { i, item ->
+            // The card above is the first segment of this group.
+            Box(Modifier.padding(horizontal = 16.dp)) { item(ListItemDefaults.segmentedShapes(i + 1, rows.size + 1)) }
+        }
+    }
 }

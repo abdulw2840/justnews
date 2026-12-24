@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "J." mark scaled to fill its box (the launcher foreground keeps a safe margin). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:fillColor="#FFF7F0E4" android:pathData="M63.83 32.5V33.62H58.06V65.94Q56.88 68.53 55.33 70.67Q53.77 72.8 51.74 74.33Q49.7 75.86 47.14 76.68Q44.57 77.5 41.34 77.5Q37.68 77.5 34.73 76.46Q31.77 75.42 30.04 73.42Q28.31 71.42 28.31 68.53Q28.31 66.46 29.28 64.86Q30.25 63.26 31.86 62.37Q33.47 61.47 35.35 61.47Q37.08 61.47 38.69 62.29Q40.31 63.11 41.33 64.61Q42.35 66.11 42.35 68.16Q42.35 70.15 41.33 71.63Q40.31 73.12 38.65 73.91Q36.99 74.7 35.09 74.65Q33.96 74.59 32.98 73.82Q32 73.06 31.77 72.02Q32.35 73.49 33.65 74.43Q34.94 75.37 36.57 75.81Q38.2 76.26 39.79 76.26Q42.21 76.26 43.48 75.06Q44.75 73.87 45.22 71.33Q45.7 68.79 45.7 64.79V33.62H38.2V32.5Z" />
+        <path android:fillColor="#FFFF4B3E" android:pathData="M72.77 76.32Q70.85 76.32 69.29 75.38Q67.72 74.44 66.79 72.87Q65.85 71.29 65.85 69.4Q65.85 67.51 66.79 65.93Q67.72 64.35 69.29 63.42Q70.85 62.48 72.77 62.48Q74.66 62.48 76.24 63.42Q77.81 64.35 78.75 65.93Q79.69 67.51 79.69 69.4Q79.69 71.29 78.75 72.87Q77.81 74.44 76.24 75.38Q74.66 76.32 72.77 76.32Z" />
+    </group>
+</vector>

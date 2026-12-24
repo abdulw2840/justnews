@@ -188,7 +188,7 @@ fun ArticleActionsSheet(a: Article, vm: AppViewModel, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                SourceAvatar(a.feedTitle, size = 40.dp)
+                com.justnews.app.ui.common.SourceLogo(a.feedTitle, a.logo, true, size = 40.dp)
                 Spacer(Modifier.size(12.dp))
                 Column {
                     Text(a.feedTitle, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary)

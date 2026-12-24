@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** An install of version 1 must open cleanly after the update, keep its stories and gain the new category. */
+/** An install of database version 1 must open cleanly after the update, keep its stories and gain everything new. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class DbMigrationTest {
@@ -35,6 +35,12 @@ class DbMigrationTest {
         db.setFoundImage(42, "https://old.example/pic.jpg")
         assertTrue(db.storiesWithoutPicture(10).isEmpty())
         assertEquals("https://old.example/pic.jpg", db.article(42)?.image)
+        // Version 3: logos.
+        val old = feeds.first { it.title == "Old Source" }
+        assertTrue(db.feedsWithoutLogo().any { it.first == old.id && it.third == "https://old.example/1" })
+        db.setFeedIcon(old.id, "https://old.example/apple-touch-icon.png")
+        assertEquals("https://old.example/apple-touch-icon.png", db.article(42)?.logo)
+        assertTrue(db.feedsWithoutLogo().none { it.first == old.id })
         db.close()
     }
 }

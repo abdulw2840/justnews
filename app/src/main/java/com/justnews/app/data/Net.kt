@@ -105,7 +105,7 @@ object Net {
 }
 
 /** The start of a web page, read only until its preview picture is declared or the page head ends. */
-suspend fun Net.pageTop(url: String, maxBytes: Int = 448 * 1024): String? {
+suspend fun Net.pageTop(url: String, maxBytes: Int = 448 * 1024, wholeHead: Boolean = false): String? {
     val req = Request.Builder().url(url).header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5").build()
     client.newCall(req).await().use { res ->
         if (!res.isSuccessful) return null
@@ -121,10 +121,21 @@ suspend fun Net.pageTop(url: String, maxBytes: Int = 448 * 1024): String? {
             bytes.write(buf, 0, n)
             val from = (lower.length - 600).coerceAtLeast(0)
             lower.append(String(buf, 0, n, Charsets.ISO_8859_1).lowercase())
-            if (ImageFinder.headComplete(lower.substring(from))) break
+            val tail = lower.substring(from)
+            if (if (wholeHead) tail.contains("</head>") else ImageFinder.headComplete(tail)) break
         }
         return String(bytes.toByteArray(), Charsets.UTF_8)
     }
+}
+
+/** Downloads a small file (a logo): its bytes and type, or null. */
+suspend fun Net.small(url: String, maxBytes: Long = 512 * 1024): Pair<ByteArray, String?>? = try {
+    val r = get(url, accept = "image/avif,image/webp,image/png,image/*;q=0.8,*/*;q=0.5", maxBytes = maxBytes)
+    if (r.code in 200..299 && r.bytes != null) r.bytes to r.contentType else null
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (_: Exception) {
+    null
 }
 
 suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->

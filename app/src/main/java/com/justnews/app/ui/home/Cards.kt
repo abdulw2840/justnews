@@ -61,6 +61,7 @@ import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.common.CategoryTag
 import com.justnews.app.ui.common.NewsImage
 import com.justnews.app.ui.common.SourceAvatar
+import com.justnews.app.ui.common.SourceLogo
 import com.justnews.app.ui.common.decorShape
 import com.justnews.app.ui.common.hashOf
 import com.justnews.app.ui.common.toneFor
@@ -108,9 +109,9 @@ private fun SaveToggle(a: Article, act: CardActions, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun SourceLine(a: Article, color: Color, modifier: Modifier = Modifier) {
+private fun SourceLine(a: Article, color: Color, modifier: Modifier = Modifier, images: Boolean = true) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SourceAvatar(a.feedTitle, size = 22.dp)
+        SourceLogo(a.feedTitle, a.logo, images, size = 22.dp)
         Text(
             a.feedTitle,
             style = MaterialTheme.typography.labelLargeEmphasized,
@@ -155,7 +156,7 @@ fun HeroCard(a: Article, act: CardActions, modifier: Modifier = Modifier) {
             Row(Modifier.align(Alignment.TopStart).padding(16.dp)) { CategoryTag(a.category) }
             SaveToggle(a, act, Modifier.align(Alignment.TopEnd).padding(8.dp), onImage = true)
             Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 20.dp).alpha(readAlpha(a, act))) {
-                SourceLine(a, Color.White)
+                SourceLine(a, Color.White, images = act.images)
                 Spacer(Modifier.height(10.dp))
                 Text(
                     a.title,
@@ -177,7 +178,7 @@ fun HeroCard(a: Article, act: CardActions, modifier: Modifier = Modifier) {
                     Spacer(Modifier.weight(1f))
                     SaveToggle(a, act)
                 }
-                SourceLine(a, content)
+                SourceLine(a, content, images = act.images)
                 Text(a.title, style = MaterialTheme.typography.headlineMediumEmphasized, color = content, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 if (a.summary.isNotBlank()) {
                     Text(a.summary, style = MaterialTheme.typography.bodyLarge, color = content.copy(alpha = 0.85f), maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -213,7 +214,7 @@ fun StoryCard(
                 CategoryTag(a.category, Modifier.align(Alignment.BottomStart).padding(10.dp))
             }
             Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp).alpha(readAlpha(a, act))) {
-                SourceLine(a, MaterialTheme.colorScheme.onSurfaceVariant)
+                SourceLine(a, MaterialTheme.colorScheme.onSurfaceVariant, images = act.images)
                 Spacer(Modifier.height(8.dp))
                 Text(a.title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
                 if (showSummary && a.summary.isNotBlank()) {
@@ -233,7 +234,7 @@ fun StoryCard(
             Box {
                 Decor(h, content.copy(alpha = 0.10f), 130.dp, Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-36).dp))
                 Column(Modifier.padding(start = 18.dp, end = 8.dp, top = 18.dp, bottom = 4.dp).alpha(readAlpha(a, act))) {
-                    SourceLine(a, content)
+                    SourceLine(a, content, images = act.images)
                     Spacer(Modifier.height(10.dp))
                     Text(a.title, style = MaterialTheme.typography.titleLargeEmphasized, maxLines = titleLines + 1, overflow = TextOverflow.Ellipsis)
                     if (showSummary && a.summary.isNotBlank()) {
@@ -265,7 +266,7 @@ fun WideCard(a: Article, act: CardActions, modifier: Modifier = Modifier) {
     ) {
         Row(Modifier.padding(start = 18.dp, top = 16.dp, bottom = 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).alpha(readAlpha(a, act))) {
-                SourceLine(a, MaterialTheme.colorScheme.onSurfaceVariant)
+                SourceLine(a, MaterialTheme.colorScheme.onSurfaceVariant, images = act.images)
                 Spacer(Modifier.height(8.dp))
                 Text(a.title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 if (a.summary.isNotBlank()) {
@@ -283,7 +284,7 @@ fun WideCard(a: Article, act: CardActions, modifier: Modifier = Modifier) {
                 NewsImage(a.image!!, Modifier.size(124.dp).clip(MaterialShapes.Cookie9Sided.toShape()), onFailed = { failed = true })
             } else {
                 Box(Modifier.size(96.dp).clip(decorShape(h)).background(toneFor(h / 7).first), contentAlignment = Alignment.Center) {
-                    SourceAvatar(a.feedTitle, size = 44.dp)
+                    SourceLogo(a.feedTitle, a.logo, act.images, size = 44.dp)
                 }
             }
         }
@@ -310,7 +311,7 @@ fun ArticleRow(a: Article, index: Int, count: Int, act: CardActions, modifier: M
             if (hasImage) {
                 NewsImage(a.image!!, Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)), onFailed = { failed = true })
             } else {
-                SourceAvatar(a.feedTitle, size = 48.dp)
+                SourceLogo(a.feedTitle, a.logo, act.images, size = 48.dp)
             }
         },
         overlineContent = { Text("${a.feedTitle}  ·  ${TextUtil.ago(a.published)}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -360,7 +361,7 @@ private fun CarouselItemScope.CarouselStory(a: Article, act: CardActions, modifi
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp).alpha(readAlpha(a, act))) {
-            SourceLine(a, Color.White)
+            SourceLine(a, Color.White, images = act.images)
             Spacer(Modifier.height(8.dp))
             Text(a.title, style = MaterialTheme.typography.titleMediumEmphasized, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }

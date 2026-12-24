@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Just News</string>
+    <string name="widget_name">Headlines</string>
+    <string name="widget_description">The newest stories as scrollable cards. Tap one to read it.</string>
 </resources>

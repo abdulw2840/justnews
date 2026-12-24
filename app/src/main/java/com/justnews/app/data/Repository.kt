@@ -36,6 +36,7 @@ class Repository(
     val progress: StateFlow<RefreshProgress> = _progress.asStateFlow()
     private val refreshLock = Mutex()
     private val pictureLock = Mutex()
+    private val logoLock = Mutex()
 
     /** Throttled change signal: at most one re-read every 250 ms, even while 70 sources are being stored. */
     private fun changeTicks(): Flow<Unit> = flow {
@@ -85,6 +86,7 @@ class Repository(
             }
             withContext(Dispatchers.IO) { db.prune(cutoff) }
             settings.update { it.copy(lastRefresh = System.currentTimeMillis(), strippedTotal = it.strippedTotal + stripped.get()) }
+            com.justnews.app.widget.Widgets.updateAll(context)
             return RefreshResult(added.get(), failed.get(), feeds.size)
         } finally {
             _progress.value = RefreshProgress()
@@ -187,10 +189,75 @@ class Repository(
                     }
                 }.joinAll()
             }
+            if (found.get() > 0) com.justnews.app.widget.Widgets.updateAll(context)
             return found.get()
         } finally {
             pictureLock.unlock()
         }
+    }
+
+    /** Finds each active source's logo once: from its home page, else the usual touch icon or favicon. */
+    suspend fun findMissingLogos(): Int {
+        val s = settings.current()
+        if (s.images == ImagesMode.NEVER) return 0
+        if (s.images == ImagesMode.WIFI && isMetered()) return 0
+        if (!logoLock.tryLock()) return 0
+        try {
+            val todo = withContext(Dispatchers.IO) { db.feedsWithoutLogo() }
+            if (todo.isEmpty()) return 0
+            val found = AtomicInteger()
+            val gate = Semaphore(6)
+            coroutineScope {
+                todo.map { (id, site, storyLink) ->
+                    launch(Dispatchers.IO) {
+                        gate.withPermit {
+                            try {
+                                val logo = logoFor(site, storyLink)
+                                db.setFeedIcon(id, logo)
+                                if (logo != null) found.incrementAndGet()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: java.net.UnknownHostException) {
+                                // Offline: try again next time.
+                            } catch (_: Exception) {
+                                db.setFeedIcon(id, null)
+                            }
+                        }
+                    }
+                }.joinAll()
+            }
+            if (found.get() > 0) db.notifyChanged()
+            return found.get()
+        } finally {
+            logoLock.unlock()
+        }
+    }
+
+    private suspend fun logoFor(site: String?, storyLink: String): String? {
+        val origins = listOfNotNull(site, storyLink).mapNotNull { originOf(it) }
+            .filterNot { LogoFinder.isFeedHost(TextUtil.host(it)) }
+            .distinct()
+        for (origin in origins) {
+            val home = try {
+                Net.pageTop("$origin/", maxBytes = 512 * 1024, wholeHead = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            for (candidate in LogoFinder.candidates(home, "$origin/", origin).take(6)) {
+                val file = Net.small(candidate) ?: continue
+                if (LogoFinder.isPicture(file.first, file.second)) return candidate
+            }
+        }
+        return null
+    }
+
+    private fun originOf(url: String): String? = try {
+        val host = java.net.URI(url.trim().replaceFirst("http://", "https://")).host
+        if (host.isNullOrBlank()) null else "https://$host"
+    } catch (_: Exception) {
+        null
     }
 
     private fun isMetered(): Boolean {

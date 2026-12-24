@@ -116,6 +116,8 @@ fun TodayScreen(vm: AppViewModel, bottomPadding: Dp) {
 
     var menuFor by remember { mutableStateOf<Article?>(null) }
     var showFilter by remember { mutableStateOf(false) }
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    var showUpdateChoice by remember { mutableStateOf(!com.justnews.app.update.Updates.choiceShown(appContext)) }
     val listState = rememberLazyListState()
     val gridState = rememberLazyStaggeredGridState()
 
@@ -208,6 +210,9 @@ fun TodayScreen(vm: AppViewModel, bottomPadding: Dp) {
         ) {
             val list = articles
             val header: @Composable () -> Unit = {
+                if (showUpdateChoice && !list.isNullOrEmpty()) {
+                    com.justnews.app.ui.update.UpdateChoiceCard(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) { showUpdateChoice = false }
+                }
                 FeedHeader(
                     category = filter.category,
                     count = list?.size ?: 0,
@@ -310,11 +315,10 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 40.dp) {
         modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF1E1C46), Color(0xFF0E0D22)))),
         contentAlignment = Alignment.Center,
     ) {
-        // The launcher foreground is drawn on a 108-unit canvas whose visible part is the middle 72 units.
         Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
+            painter = painterResource(R.drawable.ic_brand_glyph),
             contentDescription = "Just News",
-            modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = 1.5f, scaleY = 1.5f),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

@@ -202,7 +202,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Fills in pictures for stories whose feed has none (in the background, after a refresh). */
     fun findPictures() {
-        viewModelScope.launch { runCatching { repo.findMissingPictures() } }
+        viewModelScope.launch {
+            runCatching { repo.findMissingPictures() }
+            runCatching { repo.findMissingLogos() }
+        }
+    }
+
+    /** A tap on a story in the home-screen widget: open exactly that story in the reader. */
+    fun openFromWidget(id: Long) {
+        viewModelScope.launch {
+            val a = repo.article(id) ?: run {
+                say("That story is no longer stored")
+                return@launch
+            }
+            repo.setRead(listOf(a.id), true)
+            tab.value = Tab.TODAY
+            stack.value = emptyList()
+            loadReader(a)
+            push(Route.Reader(a.id))
+        }
     }
 
     /** Called whenever the app comes to the front. */

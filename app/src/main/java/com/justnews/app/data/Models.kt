@@ -20,6 +20,8 @@ data class Feed(
     val lastError: String?,
     val total: Int,
     val unread: Int,
+    /** The source's own logo, when one was found. */
+    val icon: String? = null,
 )
 
 /** One story as shown in lists (no body, so lists stay light). */
@@ -36,6 +38,8 @@ data class Article(
     val published: Long,
     val read: Boolean,
     val saved: Boolean,
+    /** Logo of the story's source, when one was found. */
+    val logo: String? = null,
 )
 
 enum class TimeRange(val label: String, val millis: Long) {

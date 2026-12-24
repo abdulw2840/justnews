@@ -118,6 +118,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.material.kolor)
     implementation(libs.graphics.shapes)
+    implementation(libs.glance.appwidget)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
@@ -132,6 +133,8 @@ dependencies {
     testImplementation(libs.kxml2)
     testImplementation(libs.xmlpull)
     testImplementation(libs.robolectric)
+    testImplementation(libs.org.json)
+    testImplementation(libs.coil.test)
     testImplementation(libs.androidx.test.core)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)

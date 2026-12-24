@@ -38,6 +38,11 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -226,3 +231,31 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 /** One container colour for every segmented list, so rows read as tonal tiles on the page background. */
 @Composable
 fun listColors(): ListItemColors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+
+/**
+ * The source's own logo (from its website) on a white tile; its letter badge when there is no logo, pictures are
+ * off, or the logo is too small to look sharp.
+ */
+@Composable
+fun SourceLogo(name: String, logo: String?, enabled: Boolean, modifier: Modifier = Modifier, size: Dp = 28.dp) {
+    var usable by remember(logo) { mutableStateOf(true) }
+    if (logo == null || !enabled || !usable) {
+        SourceAvatar(name, modifier, size)
+        return
+    }
+    val context = LocalContext.current
+    val request = remember(logo) { ImageRequest.Builder(context).data(logo).crossfade(true).build() }
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        AsyncImage(
+            model = request,
+            contentDescription = name,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().padding(size * 0.1f),
+            onSuccess = { st -> if (st.painter.intrinsicSize.width in 1f..31f) usable = false },
+            onError = { usable = false },
+        )
+    }
+}

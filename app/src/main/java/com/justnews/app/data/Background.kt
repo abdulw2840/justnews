@@ -24,12 +24,18 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val app = applicationContext as JustNewsApp
         return try {
             app.repo.refreshAll()
+            com.justnews.app.widget.Widgets.setRefreshing(applicationContext, false)
+            com.justnews.app.widget.Widgets.updateAll(applicationContext)
             app.repo.findMissingPictures()
+            app.repo.findMissingLogos()
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
             Result.retry()
+        } finally {
+            com.justnews.app.widget.Widgets.setRefreshing(applicationContext, false)
+            com.justnews.app.widget.Widgets.updateAll(applicationContext)
         }
     }
 }
