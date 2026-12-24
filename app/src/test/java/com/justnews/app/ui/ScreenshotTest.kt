@@ -162,7 +162,7 @@ class ScreenshotTest {
         SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).components { add(engine) }.build())
 
         val now = System.currentTimeMillis()
-        runBlocking { app.settings.update { Settings(lastRefresh = now - 4 * 60_000L, refreshOnOpen = false, refreshMinutes = 0, fullText = false, findPictures = false) } }
+        runBlocking { app.settings.update { Settings(lastRefresh = now - 4 * 60_000L, refreshOnOpen = false, refreshMinutes = 0, fullText = false, findPictures = false, countryAsked = true) } }
         Updates.markChoiceShown(app)
         Updates.setAutoCheck(app, false)
 

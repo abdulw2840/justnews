@@ -18,7 +18,7 @@ A fast, private news reader for Android, built entirely with Material 3 Expressi
 
 ## Features
 
-- **78 trusted sources** on from the start, 82 more under Discover, in 13 categories including Geopolitics
+- **70 trusted sources** on from the start, 107 more under Discover, plus optional news from your country (India, Pakistan, US, UK, Canada, Australia)
 - **Four layouts**: magazine, cards, mosaic and list, with filters for time, source, unread, pictures and hidden words
 - **Pictures and source logos** for stories, even when a feed has none
 - **Reader** that loads the full story and keeps it for offline

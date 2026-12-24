@@ -1,9 +1,14 @@
 package com.justnews.app.data
 
 /** Category names. "All" is a virtual tab, it is never stored on a feed. */
+object Countries {
+    /** Countries with their own bundled news sources. Nothing is on until the user picks one. */
+    val all = listOf("India", "Pakistan", "United States", "United Kingdom", "Canada", "Australia")
+}
+
 object Categories {
-    val defaults = listOf(
-        "World", "Geopolitics", "India", "Tech", "Science", "Business", "Sports",
+    val defaults = listOf("World", "Geopolitics") + Countries.all + listOf(
+        "Tech", "Science", "Business", "Sports",
         "Entertainment", "Health", "Gaming", "Security", "Culture", "Dev",
     )
 }

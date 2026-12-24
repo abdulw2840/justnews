@@ -33,6 +33,10 @@ data class Settings(
     val images: ImagesMode = ImagesMode.ALWAYS,
     /** Look up the picture of stories whose feed has none. */
     val findPictures: Boolean = true,
+    /** The country whose news sources are on ("" = none). */
+    val country: String = "",
+    /** The first-start country question was answered or skipped. */
+    val countryAsked: Boolean = false,
     val retentionDays: Int = 14,
     val openIn: OpenMode = OpenMode.READER,
     val fullText: Boolean = true,
@@ -58,6 +62,8 @@ class SettingsStore(private val context: Context) {
         val wifi = booleanPreferencesKey("wifi_only")
         val images = stringPreferencesKey("images")
         val findPictures = booleanPreferencesKey("find_pictures")
+        val country = stringPreferencesKey("country")
+        val countryAsked = booleanPreferencesKey("country_asked")
         val retention = intPreferencesKey("retention_days")
         val openIn = stringPreferencesKey("open_in")
         val fullText = booleanPreferencesKey("full_text")
@@ -86,6 +92,8 @@ class SettingsStore(private val context: Context) {
             prefs[K.wifi] = next.wifiOnly
             prefs[K.images] = next.images.name
             prefs[K.findPictures] = next.findPictures
+            prefs[K.country] = next.country
+            prefs[K.countryAsked] = next.countryAsked
             prefs[K.retention] = next.retentionDays
             prefs[K.openIn] = next.openIn.name
             prefs[K.fullText] = next.fullText
@@ -114,6 +122,8 @@ class SettingsStore(private val context: Context) {
             wifiOnly = this[K.wifi] ?: d.wifiOnly,
             images = enum(K.images, d.images),
             findPictures = this[K.findPictures] ?: d.findPictures,
+            country = this[K.country] ?: d.country,
+            countryAsked = this[K.countryAsked] ?: d.countryAsked,
             retentionDays = this[K.retention] ?: d.retentionDays,
             openIn = enum(K.openIn, d.openIn),
             fullText = this[K.fullText] ?: d.fullText,

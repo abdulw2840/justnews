@@ -8,6 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.map
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -60,8 +64,13 @@ class HeadlinesWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = WidgetData.load(context)
-        provideContent { GlanceTheme { Content(context, data) } }
+        val initial = WidgetData.load(context)
+        provideContent {
+            // Glance keeps this session alive between updates, so the stories are reloaded here whenever
+            // stored stories change or a refresh starts or ends, not only when the session begins.
+            val data by androidx.compose.runtime.remember { Widgets.dataFlow(context) }.collectAsState(initial)
+            GlanceTheme { Content(context, data) }
+        }
     }
 }
 
@@ -77,7 +86,7 @@ class RefreshFromWidget : ActionCallback {
         val request = OneTimeWorkRequestBuilder<RefreshWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.REPLACE, request)
     }
 }
 
@@ -88,8 +97,19 @@ object Widgets {
 
     private fun prefs(c: Context) = c.getSharedPreferences("widget", Context.MODE_PRIVATE)
 
+    private val signal = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+
     fun setRefreshing(c: Context, on: Boolean) {
-        prefs(c).edit().putLong("refreshing_since", if (on) System.currentTimeMillis() else 0L).apply()
+        prefs(c).edit().putLong("refreshing_since", if (on) System.currentTimeMillis() else 0L).commit()
+        signal.tryEmit(Unit)
+    }
+
+    /** Fresh widget data every time stories change or the refresh state flips. */
+    fun dataFlow(context: Context): kotlinx.coroutines.flow.Flow<WidgetData> {
+        val app = context.applicationContext as com.justnews.app.JustNewsApp
+        return kotlinx.coroutines.flow.merge(signal, app.db.changes)
+            .conflate()
+            .map { WidgetData.load(context) }
     }
 
     fun isRefreshing(c: Context): Boolean {
@@ -99,6 +119,7 @@ object Widgets {
 
     /** Redraws every Just News widget on the home screen. Never throws. */
     suspend fun updateAll(context: Context) {
+        signal.tryEmit(Unit)
         try {
             HeadlinesWidget().updateAll(context)
         } catch (e: kotlinx.coroutines.CancellationException) {

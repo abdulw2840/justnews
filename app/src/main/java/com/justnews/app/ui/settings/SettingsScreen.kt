@@ -143,6 +143,15 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
 
             item {
                 Group(
+                    "Your country",
+                    listOf(
+                        { s -> ValueRow(s, Icons.Rounded.Language, "Country news", settings.country.ifBlank { "None" }) { dialog = SettingsDialog.Country } },
+                    ),
+                )
+            }
+
+            item {
+                Group(
                     "Refresh",
                     listOf(
                         { s -> ValueRow(s, Icons.Rounded.Schedule, "Refresh interval", (refreshOptions.firstOrNull { it.first == settings.refreshMinutes }?.second ?: "Custom")) { dialog = SettingsDialog.Interval } },
@@ -266,13 +275,19 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
         SettingsDialog.Interval -> ChoiceDialog("Refresh interval", refreshOptions, settings.refreshMinutes, { dialog = null }) { v -> vm.update { it.copy(refreshMinutes = v) } }
         SettingsDialog.Retention -> ChoiceDialog("Keep stories for", retentionOptions, settings.retentionDays, { dialog = null }) { v -> vm.update { it.copy(retentionDays = v) } }
         SettingsDialog.Muted -> MutedDialog(vm) { dialog = null }
+        SettingsDialog.Country -> ChoiceDialog(
+            "Country news",
+            listOf("" to "None") + com.justnews.app.data.Countries.all.map { it to it },
+            settings.country,
+            { dialog = null },
+        ) { c -> vm.chooseCountry(c.ifBlank { null }) }
         SettingsDialog.Storage -> StorageDialog(vm, storage) { dialog = null }
         SettingsDialog.Licences -> LicencesDialog { dialog = null }
         null -> Unit
     }
 }
 
-private enum class SettingsDialog { Interval, Retention, Muted, Storage, Licences }
+private enum class SettingsDialog { Interval, Retention, Muted, Storage, Licences, Country }
 
 fun formatSize(bytes: Long): String = when {
     bytes < 1024 * 1024 -> "${bytes / 1024} KB"

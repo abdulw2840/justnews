@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class FeedRef(val id: Long, val url: String, val title: String, val site: String?, val etag: String?, val modified: String?)
 
 /** Everything the app stores lives in this one on-device SQLite file. */
-class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 3) {
+class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 4) {
 
     /** Ping whenever stored data changed; lists listen to it and re-read. */
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -73,6 +73,31 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         }
     }
 
+    /** Removes the bundled sources of [category]; stories the user saved stay readable. */
+    private fun dropBuiltinCategory(db: SQLiteDatabase, category: String) {
+        val args = arrayOf<Any?>(category)
+        db.execSQL("DELETE FROM articles WHERE saved = 0 AND feed_id IN (SELECT id FROM feeds WHERE builtin = 1 AND category = ?)", args)
+        db.execSQL("UPDATE feeds SET url = 'removed:' || id || ':' || url, enabled = 0, builtin = 0 WHERE builtin = 1 AND category = ? AND id IN (SELECT feed_id FROM articles)", args)
+        db.execSQL("DELETE FROM feeds WHERE builtin = 1 AND category = ?", args)
+    }
+
+    /** Swaps the bundled sources of one country for another's ([to] null = none). */
+    fun switchCountry(from: String?, to: String?) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (!from.isNullOrBlank() && from != to) dropBuiltinCategory(db, from)
+            if (!to.isNullOrBlank()) {
+                DefaultFeeds.all.forEachIndexed { i, p -> if (p.category == to) insertFeed(db, p.url, p.title, null, p.category, true, true, i) }
+                db.execSQL("UPDATE feeds SET enabled = 1 WHERE builtin = 1 AND category = ?", arrayOf<Any?>(to))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        notifyChanged()
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             // 2: remember which stories were already searched for a picture; new Geopolitics category.
@@ -84,6 +109,10 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         if (oldVersion < 3) {
             // 3: each source's logo (NULL = not looked up yet, '' = none found).
             db.execSQL("ALTER TABLE feeds ADD COLUMN icon TEXT")
+        }
+        if (oldVersion < 4) {
+            // 4: country sources are opt-in; the bundled India sources are no longer on for everyone.
+            dropBuiltinCategory(db, "India")
         }
     }
 

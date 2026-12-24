@@ -1,8 +1,9 @@
 Just News follows the news sources you choose over RSS and Atom, and keeps everything on your phone.
 
 <b>Ready to read</b>
-* 78 trusted sources on from the start, 82 more under Discover
-* 13 categories, including Geopolitics
+* 70 trusted sources on from the start, 107 more under Discover
+* Optional news from your country: India, Pakistan, US, UK, Canada or Australia
+* Categories including Geopolitics
 * Magazine, cards, mosaic and list layouts
 * Filters by time, source, unread, pictures and hidden words
 * Pictures and source logos, even when a feed has none

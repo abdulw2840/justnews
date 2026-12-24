@@ -41,6 +41,15 @@ class DbMigrationTest {
         db.setFeedIcon(old.id, "https://old.example/apple-touch-icon.png")
         assertEquals("https://old.example/apple-touch-icon.png", db.article(42)?.logo)
         assertTrue(db.feedsWithoutLogo().none { it.first == old.id })
+        // Country news: nothing on by default, one country at a time.
+        assertEquals(0, db.feeds().count { it.category == "India" })
+        db.switchCountry(null, "Pakistan")
+        assertEquals(4, db.feeds().count { it.category == "Pakistan" && it.enabled })
+        db.switchCountry("Pakistan", "India")
+        assertEquals(0, db.feeds().count { it.category == "Pakistan" })
+        assertEquals(12, db.feeds().count { it.category == "India" && it.enabled })
+        db.switchCountry("India", null)
+        assertEquals(0, db.feeds().count { it.category == "India" })
         db.close()
     }
 }

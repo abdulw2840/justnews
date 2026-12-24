@@ -210,6 +210,9 @@ fun TodayScreen(vm: AppViewModel, bottomPadding: Dp) {
         ) {
             val list = articles
             val header: @Composable () -> Unit = {
+                if (!settings.countryAsked && !list.isNullOrEmpty()) {
+                    CountryChoiceCard(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) { vm.chooseCountry(it) }
+                }
                 if (showUpdateChoice && !list.isNullOrEmpty()) {
                     com.justnews.app.ui.update.UpdateChoiceCard(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) { showUpdateChoice = false }
                 }
@@ -412,4 +415,31 @@ fun layoutIcon(mode: LayoutMode) = when (mode) {
     LayoutMode.CARDS -> Icons.Rounded.ViewAgenda
     LayoutMode.GRID -> Icons.Rounded.GridView
     LayoutMode.LIST -> Icons.AutoMirrored.Rounded.ViewList
+}
+
+/** Asked once: add news from your country, or skip. Can be changed any time in Settings. */
+@Composable
+private fun CountryChoiceCard(modifier: Modifier = Modifier, onChoose: (String?) -> Unit) {
+    androidx.compose.material3.Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("News from your country?", style = MaterialTheme.typography.titleLargeEmphasized)
+            Text(
+                "Pick a country to add its news sources. This is optional and stays on your phone. You can change it in Settings.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.justnews.app.data.Countries.all.forEach { c ->
+                    androidx.compose.material3.SuggestionChip(onClick = { onChoose(c) }, label = { Text(c) })
+                }
+            }
+            androidx.compose.material3.TextButton(onClick = { onChoose(null) }, contentPadding = PaddingValues(0.dp)) { Text("Not now") }
+        }
+    }
 }

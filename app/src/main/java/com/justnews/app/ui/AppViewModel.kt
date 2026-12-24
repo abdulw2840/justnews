@@ -208,6 +208,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Picks the country whose news sources are on (null = none). Also answers the first-start question. */
+    fun chooseCountry(country: String?) {
+        val old = settings.value.country
+        update { it.copy(country = country.orEmpty(), countryAsked = true) }
+        if (country.orEmpty() == old) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { repo.db.switchCountry(old, country) }
+            if (country != null) {
+                say("Added news from $country")
+                refresh(userInitiated = false)
+            } else if (old.isNotBlank()) {
+                say("Removed news from $old")
+            }
+        }
+    }
+
     /** A tap on a story in the home-screen widget: open exactly that story in the reader. */
     fun openFromWidget(id: Long) {
         viewModelScope.launch {

@@ -147,7 +147,7 @@ fun categoryIcon(category: String?): ImageVector = when (category) {
     null -> Icons.Rounded.Newspaper
     "World" -> Icons.Rounded.Public
     "Geopolitics" -> Icons.Rounded.TravelExplore
-    "India" -> Icons.Rounded.Flag
+    "India", "Pakistan", "United States", "United Kingdom", "Canada", "Australia" -> Icons.Rounded.Flag
     "Tech" -> Icons.Rounded.Memory
     "Science" -> Icons.Rounded.Science
     "Business" -> Icons.Rounded.TrendingUp
