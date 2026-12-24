@@ -3,6 +3,7 @@ name: Build Just News APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['README.md', 'docs/**', 'fastlane/**']
   pull_request:
   workflow_dispatch:
 

@@ -1,0 +1,7 @@
+The first public release.
+• 78 trusted sources, 82 more under Discover, 13 categories including Geopolitics
+• Magazine, cards, mosaic and list layouts, with filters
+• Pictures and source logos, even when a feed has none
+• Full-story reader that works offline
+• Headlines widget with refresh
+• Updates itself from GitHub, if you turn it on
