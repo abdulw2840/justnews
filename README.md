@@ -23,7 +23,7 @@ A fast, private news reader for Android, built entirely with Material 3 Expressi
 - **Pictures and source logos** for stories, even when a feed has none
 - **Reader** that loads the full story and keeps it for offline
 - **Any website or RSS/Atom feed**, plus OPML import and export
-- **Headlines widget** with a refresh button; tap a card to open that story
+- **Headlines widget** with refresh; pick its categories, length and more in Settings, and tap a card to open that story
 - **Quick refresh**: pull down, on open, or on your schedule
 - **Updates itself** from GitHub, if you turn it on
 

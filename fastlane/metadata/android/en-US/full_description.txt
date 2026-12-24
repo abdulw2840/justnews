@@ -8,7 +8,7 @@ Just News follows the news sources you choose over RSS and Atom, and keeps every
 * Filters by time, source, unread, pictures and hidden words
 * Pictures and source logos, even when a feed has none
 * A reader that loads the full story and keeps it for offline
-* Headlines widget with a refresh button
+* Headlines widget with refresh; choose its categories and more in Settings
 
 <b>Your sources</b>
 * Add any website or RSS/Atom feed; the feed is found for you
