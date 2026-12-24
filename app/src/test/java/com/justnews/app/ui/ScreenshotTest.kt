@@ -283,12 +283,22 @@ class ScreenshotTest {
         rule.waitForIdle()
     }
 
-    /** The real home-screen widget, built by Glance and drawn the way a launcher would. */
+    /**
+     * The real home-screen widget, built by Glance and drawn the way a launcher would. Android 13's widget
+     * framework is used because newer ones only attach list rows inside a real launcher.
+     */
     @Test
+    @Config(sdk = [33])
     fun widget() {
         val density = app.resources.displayMetrics.density
         for ((name, w, h) in listOf(Triple("13-widget", 340, 380), Triple("14-widget-small", 300, 230))) {
-            val views = runBlocking { HeadlinesWidget().compose(app, size = DpSize(w.dp, h.dp)) }
+            val composed = runBlocking { HeadlinesWidget().compose(app, size = DpSize(w.dp, h.dp)) }
+            // Send it through a parcel, as it travels to a launcher.
+            val parcel = android.os.Parcel.obtain()
+            composed.writeToParcel(parcel, 0)
+            parcel.setDataPosition(0)
+            val views = android.widget.RemoteViews.CREATOR.createFromParcel(parcel)
+            parcel.recycle()
             val pw = (w * density).toInt()
             val ph = (h * density).toInt()
             val parent = FrameLayout(app)
