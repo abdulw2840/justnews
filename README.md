@@ -1,36 +1,44 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Just News icon"></p>
+<p align="center"><img src="docs/banner.png" alt="Just News: the news, privately"></p>
 
-<h1 align="center">Just News</h1>
-<p align="center">A private, fast news reader for Android, built entirely with Material 3 Expressive.</p>
+<p align="center">
+  <a href="https://github.com/abdulw2840/justnews/releases/latest"><img src="https://img.shields.io/github/v/release/abdulw2840/justnews?label=Download&color=FF4B3E" alt="Download"></a>
+  <img src="https://img.shields.io/badge/Android-8%2B-1E1C46" alt="Android 8+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1E1C46" alt="GPL-3.0"></a>
+  <a href="https://t.me/filexFM"><img src="https://img.shields.io/badge/Telegram-@filexFM-26A5E4" alt="Telegram"></a>
+</p>
 
-## What it is
+A fast, private news reader for Android, built entirely with Material 3 Expressive. No account, no ads, no trackers.
 
-Just News follows the sources you pick over plain RSS and Atom. It ships with about 80 respected sources already switched on, spread over 13 categories, and about 80 more one tap away under **Discover**. Stories whose feed has no picture get the one their page declares. No account, no tracking, no ads.
+<p align="center">
+  <img src="docs/screenshots/today.png" width="24%" alt="Today">
+  <img src="docs/screenshots/reader.png" width="24%" alt="Reader">
+  <img src="docs/screenshots/list.png" width="24%" alt="List layout">
+  <img src="docs/screenshots/widget.png" width="24%" alt="Widget">
+</p>
 
 ## Features
 
-- **Four layouts**: Magazine (a rhythm of hero, pair, wide and list blocks plus a top-stories carousel), Cards, Mosaic and List.
-- **13 categories**, including Geopolitics.
-- **Categories and filters**: category buttons, time range, unread only, pictures only, per-source selection, sort order and hidden words.
-- **Fast**: every source is fetched in parallel with conditional requests, and stories appear source by source while it runs. Refresh by pulling down, on open, or on a schedule you choose (15 minutes to once a day, or manual only).
-- **Your own sources**: paste a website or a feed address and the feed is discovered for you. Import and export OPML. Share a link to the app to add it.
-- **Reader**: stories are drawn natively with a wavy reading-progress bar, adjustable typeface and size, and are stored for offline reading.
-- **Saved**, search, long-press actions, read and unread tracking.
-- **Material 3 Expressive throughout**: loading indicators and pull-to-refresh, floating toolbar, connected button groups, segmented lists, carousel, wavy progress, shape-morphing buttons, expressive motion and the Google Sans Flex typeface. Dynamic colour or a chosen accent, pure-black dark theme.
+- **78 trusted sources** on from the start, 82 more under Discover, in 13 categories including Geopolitics
+- **Four layouts**: magazine, cards, mosaic and list, with filters for time, source, unread, pictures and hidden words
+- **Pictures and source logos** for stories, even when a feed has none
+- **Reader** that loads the full story and keeps it for offline
+- **Any website or RSS/Atom feed**, plus OPML import and export
+- **Headlines widget** with a refresh button; tap a card to open that story
+- **Quick refresh**: pull down, on open, or on your schedule
+- **Updates itself** from GitHub, if you turn it on
 
 ## Privacy
 
-- No accounts, analytics, ads or crash reporters. It has no server of its own.
-- Talks only to the sources you subscribe to, over HTTPS. No cookies, no referrer, an ordinary browser user agent.
-- Tracking parameters (`utm_*`, `fbclid`, `gclid` and friends) are removed from every link.
-- Pages are never run: no scripts, frames or trackers while reading.
-- Everything stays in the app's private storage. Cloud backup is off. Permissions: network access and the small scheduling ones Android needs for background refresh. Nothing sensitive.
-- Pictures can be loaded always, on Wi-Fi only, or never.
+Just News talks only to the sources you follow, plus GitHub for the optional update check. No cookies, no referrer, tracking codes are stripped from links, nothing from a page ever runs, and everything stays on your phone.
+
+## Download
+
+Get the APK from [Releases](https://github.com/abdulw2840/justnews/releases/latest). New versions install over the old one and keep your data.
 
 ## Build
 
-Builds run in GitHub Actions on every push (`./gradlew testDebugUnitTest assembleRelease`). Locally you need JDK 21 and the Android SDK 37.
+JDK 21 and the Android SDK 37: `./gradlew assembleRelease`
 
 ## Licence
 
-GPL-3.0. The Google Sans Flex typeface is under the SIL Open Font License 1.1.
+[GPL-3.0](LICENSE). Typefaces: Google Sans Flex and Bodoni Moda, both under the SIL Open Font License 1.1.
