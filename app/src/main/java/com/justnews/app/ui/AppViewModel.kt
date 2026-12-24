@@ -181,7 +181,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             settings.map { it.refreshMinutes to it.wifiOnly }.distinctUntilChanged().collect { (minutes, wifi) ->
-                Scheduler.apply(getApplication<Application>(), minutes, wifi)
+                runCatching { Scheduler.apply(getApplication<Application>(), minutes, wifi) }
             }
         }
     }

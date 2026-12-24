@@ -59,7 +59,7 @@ fun PrivacyScreen(vm: AppViewModel) {
         Promise("Clean links", "Tracking parameters like utm_ and fbclid are cut from every story link. So far: ${settings.strippedTotal} removed."),
         Promise("Nothing runs from a page", "Stories are drawn natively. No page script, frame or tracker is ever executed while you read."),
         Promise("Stays on your phone", "Stories, saved items, settings and read history live in the app's private storage. Cloud backup is switched off."),
-        Promise("Almost no permissions", "Just News only asks for network access. No location, contacts, storage, camera, microphone or notifications."),
+        Promise("Almost no permissions", "Network access, plus the small scheduling permissions Android needs to refresh in the background. No location, contacts, storage, camera, microphone or notifications."),
     )
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

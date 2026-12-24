@@ -39,10 +39,21 @@ jobs:
       - name: Unit tests + release APK
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease --console=plain
+          ./gradlew testDebugUnitTest assembleRelease --console=plain --continue
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: justnews-apk
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: ignore
           retention-days: 30
+
+      # Screens rendered by the Robolectric tests, to see what the app looks like without a phone.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: app/build/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 14

@@ -23,7 +23,7 @@ Just News follows the sources you pick over plain RSS and Atom. It ships with ab
 - Talks only to the sources you subscribe to, over HTTPS. No cookies, no referrer, an ordinary browser user agent.
 - Tracking parameters (`utm_*`, `fbclid`, `gclid` and friends) are removed from every link.
 - Pages are never run: no scripts, frames or trackers while reading.
-- Everything stays in the app's private storage. Cloud backup is off. The only permissions are network access.
+- Everything stays in the app's private storage. Cloud backup is off. Permissions: network access and the small scheduling ones Android needs for background refresh. Nothing sensitive.
 - Pictures can be loaded always, on Wi-Fi only, or never.
 
 ## Build
