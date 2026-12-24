@@ -113,7 +113,7 @@ class ScreenshotTest {
         app = ApplicationProvider.getApplicationContext()
         val now = System.currentTimeMillis()
         runBlocking {
-            app.settings.update { Settings(lastRefresh = now, refreshOnOpen = false, refreshMinutes = 0, fullText = false) }
+            app.settings.update { Settings(lastRefresh = now, refreshOnOpen = false, refreshMinutes = 0, fullText = false, findPictures = false) }
         }
         val feeds = app.db.feeds()
         seeds.forEachIndexed { i, s ->
@@ -195,7 +195,7 @@ class ScreenshotTest {
         rule.setContent { AppRoot(vm) }
         rule.waitUntil(20_000) { vm.articles.value != null }
         rule.waitForIdle()
-        rule.onNodeWithText("Tech").performClick()
+        rule.onNodeWithText("Geopolitics").performClick()
         rule.waitForIdle()
         vm.tab.value = Tab.SOURCES
         rule.waitForIdle()

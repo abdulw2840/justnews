@@ -5,11 +5,12 @@
 
 ## What it is
 
-Just News follows the sources you pick over plain RSS and Atom. It ships with about 70 respected sources already switched on, spread over 12 categories, and about 65 more one tap away under **Discover**. No account, no tracking, no ads.
+Just News follows the sources you pick over plain RSS and Atom. It ships with about 80 respected sources already switched on, spread over 13 categories, and about 80 more one tap away under **Discover**. Stories whose feed has no picture get the one their page declares. No account, no tracking, no ads.
 
 ## Features
 
 - **Four layouts**: Magazine (a rhythm of hero, pair, wide and list blocks plus a top-stories carousel), Cards, Mosaic and List.
+- **13 categories**, including Geopolitics.
 - **Categories and filters**: category buttons, time range, unread only, pictures only, per-source selection, sort order and hidden words.
 - **Fast**: every source is fetched in parallel with conditional requests, and stories appear source by source while it runs. Refresh by pulling down, on open, or on a schedule you choose (15 minutes to once a day, or manual only).
 - **Your own sources**: paste a website or a feed address and the feed is discovered for you. Import and export OPML. Share a link to the app to add it.

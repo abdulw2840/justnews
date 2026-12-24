@@ -196,14 +196,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 busy.value = false
             }
+            findPictures()
         }
+    }
+
+    /** Fills in pictures for stories whose feed has none (in the background, after a refresh). */
+    fun findPictures() {
+        viewModelScope.launch { runCatching { repo.findMissingPictures() } }
     }
 
     /** Called whenever the app comes to the front. */
     fun onForeground() {
         val s = settings.value
         val stale = System.currentTimeMillis() - s.lastRefresh > 3 * 60_000L
-        if (s.lastRefresh == 0L || (s.refreshOnOpen && stale)) refresh(userInitiated = false)
+        if (s.lastRefresh == 0L || (s.refreshOnOpen && stale)) refresh(userInitiated = false) else findPictures()
     }
 
     /** Called by the in-app timer: respects "Wi-Fi only". */

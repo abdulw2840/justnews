@@ -71,6 +71,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import com.justnews.app.R
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -296,14 +303,19 @@ private fun StateList(header: @Composable () -> Unit, padding: PaddingValues, co
     }
 }
 
-/** The app's mark: the same cookie shape and "J" as the launcher icon. */
+/** The app's mark: exactly the launcher icon, "J." on deep ink. */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, size: Dp = 40.dp) {
     Box(
-        modifier.size(size).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.primary),
+        modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF1E1C46), Color(0xFF0E0D22)))),
         contentAlignment = Alignment.Center,
     ) {
-        Text("J", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleLargeEmphasized)
+        // The launcher foreground is drawn on a 108-unit canvas whose visible part is the middle 72 units.
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = "Just News",
+            modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = 1.5f, scaleY = 1.5f),
+        )
     }
 }
 

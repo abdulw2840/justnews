@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ListItemColors
@@ -140,6 +141,7 @@ fun CategoryTag(text: String, modifier: Modifier = Modifier, container: Color = 
 fun categoryIcon(category: String?): ImageVector = when (category) {
     null -> Icons.Rounded.Newspaper
     "World" -> Icons.Rounded.Public
+    "Geopolitics" -> Icons.Rounded.TravelExplore
     "India" -> Icons.Rounded.Flag
     "Tech" -> Icons.Rounded.Memory
     "Science" -> Icons.Rounded.Science

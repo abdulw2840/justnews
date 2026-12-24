@@ -3,7 +3,7 @@ package com.justnews.app.data
 /** Category names. "All" is a virtual tab, it is never stored on a feed. */
 object Categories {
     val defaults = listOf(
-        "World", "India", "Tech", "Science", "Business", "Sports",
+        "World", "Geopolitics", "India", "Tech", "Science", "Business", "Sports",
         "Entertainment", "Health", "Gaming", "Security", "Culture", "Dev",
     )
 }

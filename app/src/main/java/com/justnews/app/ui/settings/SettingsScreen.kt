@@ -215,6 +215,13 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
                                 ConnectedChoice(ImagesMode.entries, settings.images, { it.label }) { m -> vm.update { it.copy(images = m) } }
                             }
                         },
+                        { s ->
+                            SwitchRow(
+                                s, Icons.Rounded.AutoAwesome, "Find missing pictures",
+                                "When a feed has no picture, read it from the top of the story's page. Uses a little extra data",
+                                settings.findPictures,
+                            ) { c -> vm.update { it.copy(findPictures = c) } }
+                        },
                         { s -> ValueRow(s, Icons.Rounded.Storage, "Keep stories for", (retentionOptions.firstOrNull { it.first == settings.retentionDays }?.second ?: "Custom")) { dialog = SettingsDialog.Retention } },
                         { s ->
                             val st = storage
@@ -491,6 +498,7 @@ private fun LicencesDialog(onDismiss: () -> Unit) {
                 listOf(
                     "Jetpack Compose and Material 3 Expressive" to "Apache 2.0, Google",
                     "Google Sans Flex (typeface)" to "SIL Open Font License 1.1, Google",
+                    "Bodoni Moda (icon lettering)" to "SIL Open Font License 1.1, Owen Earl",
                     "OkHttp and Okio" to "Apache 2.0, Square",
                     "Coil" to "Apache 2.0, Coil contributors",
                     "Jsoup" to "MIT, Jonathan Hedley",

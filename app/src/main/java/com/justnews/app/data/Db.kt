@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class FeedRef(val id: Long, val url: String, val title: String, val site: String?, val etag: String?, val modified: String?)
 
 /** Everything the app stores lives in this one on-device SQLite file. */
-class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 1) {
+class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justnews.db", null, 2) {
 
     /** Ping whenever stored data changed; lists listen to it and re-read. */
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -57,7 +57,8 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
                 published INTEGER NOT NULL,
                 fetched INTEGER NOT NULL,
                 read INTEGER NOT NULL DEFAULT 0,
-                saved INTEGER NOT NULL DEFAULT 0
+                saved INTEGER NOT NULL DEFAULT 0,
+                img_checked INTEGER NOT NULL DEFAULT 0
             )""",
         )
         db.execSQL("CREATE INDEX idx_articles_published ON articles(published DESC)")
@@ -71,7 +72,15 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         }
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            // 2: remember which stories were already searched for a picture; new Geopolitics category.
+            db.execSQL("ALTER TABLE articles ADD COLUMN img_checked INTEGER NOT NULL DEFAULT 0")
+            DefaultFeeds.all.forEachIndexed { i, p ->
+                if (p.enabled && p.category == "Geopolitics") insertFeed(db, p.url, p.title, null, p.category, true, true, i)
+            }
+        }
+    }
 
     private fun insertFeed(db: SQLiteDatabase, url: String, title: String, site: String?, category: String, enabled: Boolean, builtin: Boolean, position: Int): Long {
         val v = ContentValues().apply {
@@ -319,6 +328,21 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         db.execSQL("UPDATE articles SET content = ?, full = 1 WHERE id = ?", arrayOf<Any?>(html, id))
         if (!image.isNullOrBlank()) db.execSQL("UPDATE articles SET image = ? WHERE id = ? AND image IS NULL", arrayOf<Any?>(image, id))
         notifyChanged()
+    }
+
+    /** Newest stories of active sources that have no picture and were not searched yet. */
+    fun storiesWithoutPicture(limit: Int): List<Pair<Long, String>> {
+        val out = ArrayList<Pair<Long, String>>()
+        readableDatabase.rawQuery(
+            "SELECT a.id, a.link FROM articles a JOIN feeds f ON f.id = a.feed_id WHERE f.enabled = 1 AND a.image IS NULL AND a.img_checked = 0 ORDER BY a.published DESC LIMIT $limit",
+            null,
+        ).use { c -> while (c.moveToNext()) out += c.getLong(0) to c.getString(1) }
+        return out
+    }
+
+    /** Stores a found picture (never replacing one the story already has) and marks the story as searched. */
+    fun setFoundImage(id: Long, image: String?) {
+        writableDatabase.execSQL("UPDATE articles SET image = COALESCE(image, ?), img_checked = 1 WHERE id = ?", arrayOf<Any?>(image, id))
     }
 
     fun setRead(ids: Collection<Long>, read: Boolean) {

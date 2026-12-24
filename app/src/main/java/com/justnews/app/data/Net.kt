@@ -104,6 +104,29 @@ object Net {
     }
 }
 
+/** The start of a web page, read only until its preview picture is declared or the page head ends. */
+suspend fun Net.pageTop(url: String, maxBytes: Int = 448 * 1024): String? {
+    val req = Request.Builder().url(url).header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5").build()
+    client.newCall(req).await().use { res ->
+        if (!res.isSuccessful) return null
+        val type = res.header("Content-Type").orEmpty()
+        if (type.isNotEmpty() && !type.contains("html", ignoreCase = true)) return null
+        val stream = res.body.byteStream()
+        val bytes = java.io.ByteArrayOutputStream(64 * 1024)
+        val lower = StringBuilder()
+        val buf = ByteArray(16 * 1024)
+        while (bytes.size() < maxBytes) {
+            val n = stream.read(buf)
+            if (n < 0) break
+            bytes.write(buf, 0, n)
+            val from = (lower.length - 600).coerceAtLeast(0)
+            lower.append(String(buf, 0, n, Charsets.ISO_8859_1).lowercase())
+            if (ImageFinder.headComplete(lower.substring(from))) break
+        }
+        return String(bytes.toByteArray(), Charsets.UTF_8)
+    }
+}
+
 suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
     cont.invokeOnCancellation { cancel() }
     enqueue(object : Callback {

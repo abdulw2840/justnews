@@ -31,6 +31,8 @@ data class Settings(
     val refreshOnOpen: Boolean = true,
     val wifiOnly: Boolean = false,
     val images: ImagesMode = ImagesMode.ALWAYS,
+    /** Look up the picture of stories whose feed has none. */
+    val findPictures: Boolean = true,
     val retentionDays: Int = 14,
     val openIn: OpenMode = OpenMode.READER,
     val fullText: Boolean = true,
@@ -55,6 +57,7 @@ class SettingsStore(private val context: Context) {
         val onOpen = booleanPreferencesKey("refresh_on_open")
         val wifi = booleanPreferencesKey("wifi_only")
         val images = stringPreferencesKey("images")
+        val findPictures = booleanPreferencesKey("find_pictures")
         val retention = intPreferencesKey("retention_days")
         val openIn = stringPreferencesKey("open_in")
         val fullText = booleanPreferencesKey("full_text")
@@ -82,6 +85,7 @@ class SettingsStore(private val context: Context) {
             prefs[K.onOpen] = next.refreshOnOpen
             prefs[K.wifi] = next.wifiOnly
             prefs[K.images] = next.images.name
+            prefs[K.findPictures] = next.findPictures
             prefs[K.retention] = next.retentionDays
             prefs[K.openIn] = next.openIn.name
             prefs[K.fullText] = next.fullText
@@ -109,6 +113,7 @@ class SettingsStore(private val context: Context) {
             refreshOnOpen = this[K.onOpen] ?: d.refreshOnOpen,
             wifiOnly = this[K.wifi] ?: d.wifiOnly,
             images = enum(K.images, d.images),
+            findPictures = this[K.findPictures] ?: d.findPictures,
             retentionDays = this[K.retention] ?: d.retentionDays,
             openIn = enum(K.openIn, d.openIn),
             fullText = this[K.fullText] ?: d.fullText,

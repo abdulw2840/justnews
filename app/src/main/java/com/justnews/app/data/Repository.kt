@@ -35,6 +35,7 @@ class Repository(
     private val _progress = MutableStateFlow(RefreshProgress())
     val progress: StateFlow<RefreshProgress> = _progress.asStateFlow()
     private val refreshLock = Mutex()
+    private val pictureLock = Mutex()
 
     /** Throttled change signal: at most one re-read every 250 ms, even while 70 sources are being stored. */
     private fun changeTicks(): Flow<Unit> = flow {
@@ -146,6 +147,57 @@ class Repository(
         else -> "Something went wrong"
     }
 
+    // ---- pictures for stories whose feed has none ---------------------------------------------------------
+
+    /**
+     * Reads the top of each picture-less story's page and keeps the preview picture it declares. Runs only when
+     * the user wants pictures on this connection. Returns how many pictures were found.
+     */
+    suspend fun findMissingPictures(): Int {
+        val s = settings.current()
+        if (!s.findPictures || s.images == ImagesMode.NEVER) return 0
+        if (s.images == ImagesMode.WIFI && isMetered()) return 0
+        if (!pictureLock.tryLock()) return 0
+        try {
+            val todo = withContext(Dispatchers.IO) { db.storiesWithoutPicture(MAX_PICTURE_LOOKUPS) }
+            if (todo.isEmpty()) return 0
+            val found = AtomicInteger()
+            val gate = Semaphore(6)
+            coroutineScope {
+                todo.map { (id, link) ->
+                    launch(Dispatchers.IO) {
+                        gate.withPermit {
+                            try {
+                                val image = Net.pageTop(link)?.let { ImageFinder.find(it, link) }
+                                db.setFoundImage(id, image)
+                                if (image != null) {
+                                    found.incrementAndGet()
+                                    db.notifyChanged()
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: java.net.UnknownHostException) {
+                                // Offline: try again next time.
+                            } catch (e: java.net.ConnectException) {
+                                // Offline: try again next time.
+                            } catch (_: Exception) {
+                                db.setFoundImage(id, null)
+                            }
+                        }
+                    }
+                }.joinAll()
+            }
+            return found.get()
+        } finally {
+            pictureLock.unlock()
+        }
+    }
+
+    private fun isMetered(): Boolean {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        return cm?.isActiveNetworkMetered ?: false
+    }
+
     // ---- reading ----------------------------------------------------------------------------------------
 
     sealed interface Body {
@@ -238,5 +290,6 @@ class Repository(
     companion object {
         const val DAY = 24L * 3600 * 1000
         const val MAX_PARALLEL = 14
+        const val MAX_PICTURE_LOOKUPS = 200
     }
 }

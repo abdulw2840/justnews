@@ -55,7 +55,7 @@ fun PrivacyScreen(vm: AppViewModel) {
     val hosts = remember(feeds) { feeds.filter { it.enabled }.map { TextUtil.host(it.url) }.distinct().sorted() }
     val promises = listOf(
         Promise("No accounts, no analytics", "There is no sign-in, no ads, no analytics and no crash reporter. Nothing about you is collected, because nothing is sent anywhere except the requests below."),
-        Promise("Talks only to your sources", "Just News connects to the websites you subscribe to, and nothing else. It has no server of its own."),
+        Promise("Talks only to your sources", "Just News connects to the websites you subscribe to and the story pages they link to, and nothing else. It has no server of its own."),
         Promise("Quiet requests", "Requests carry no cookies and no referrer, use secure connections only, and look like an ordinary mobile browser."),
         Promise("Clean links", "Tracking parameters like utm_ and fbclid are cut from every story link. So far: ${settings.strippedTotal} removed."),
         Promise("Nothing runs from a page", "Stories are drawn natively. No page script, frame or tracker is ever executed while you read."),
@@ -109,7 +109,7 @@ fun PrivacyScreen(vm: AppViewModel) {
                 Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Servers it contacts (${hosts.size})", style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.padding(horizontal = 8.dp))
                     Text(
-                        "Generated from your active sources. Pictures come from the same publishers' servers, unless you turn pictures off.",
+                        "Generated from your active sources. Pictures come from the same publishers' servers, unless you turn pictures off. When a feed has no picture, the top of the story's own page is read to find one.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp),

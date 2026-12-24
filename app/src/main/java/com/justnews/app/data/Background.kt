@@ -24,6 +24,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val app = applicationContext as JustNewsApp
         return try {
             app.repo.refreshAll()
+            app.repo.findMissingPictures()
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
