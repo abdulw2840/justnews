@@ -207,9 +207,13 @@ private fun Shell(vm: AppViewModel, snackbar: SnackbarHostState) {
                     FilledIconButton(
                         onClick = { if (tab == Tab.TODAY) vm.refresh() else vm.addSourceOpen.value = true },
                         shapes = IconButtonDefaults.shapes(),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                        ),
                     ) {
                         if (tab == Tab.TODAY && busy) {
-                            LoadingIndicator(Modifier.size(28.dp), color = MaterialTheme.colorScheme.onPrimary)
+                            LoadingIndicator(Modifier.size(28.dp), color = MaterialTheme.colorScheme.onTertiary)
                         } else {
                             Icon(if (tab == Tab.TODAY) Icons.Rounded.Refresh else Icons.Rounded.Add, if (tab == Tab.TODAY) "Refresh" else "Add source")
                         }

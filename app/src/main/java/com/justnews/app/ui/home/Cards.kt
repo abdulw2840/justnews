@@ -27,7 +27,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.material3.FilledTonalIconToggleButton
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
@@ -335,12 +335,12 @@ fun RowsBlock(items: List<Article>, act: CardActions, modifier: Modifier = Modif
 @Composable
 fun TopStories(items: List<Article>, act: CardActions, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp)) {
     val state = rememberCarouselState { items.size }
-    HorizontalMultiBrowseCarousel(
+    HorizontalUncontainedCarousel(
         state = state,
-        preferredItemWidth = 290.dp,
-        itemSpacing = 8.dp,
+        itemWidth = 300.dp,
+        itemSpacing = 10.dp,
         contentPadding = contentPadding,
-        modifier = modifier.fillMaxWidth().height(300.dp),
+        modifier = modifier.fillMaxWidth().height(320.dp),
     ) { i ->
         val a = items[i]
         CarouselStory(a, act, Modifier.fillMaxHeight().maskClip(CardShape))

@@ -126,7 +126,7 @@ fun TodayScreen(vm: AppViewModel, bottomPadding: Dp) {
             textFieldState = searchText,
             searchBarState = searchState,
             onSearch = {},
-            placeholder = { Text("Search stories and sources") },
+            placeholder = { Text("Search stories", maxLines = 1) },
             leadingIcon = {
                 if (searchState.currentValue == SearchBarValue.Expanded) {
                     IconButton(onClick = { scope.launch { searchState.animateToCollapsed() } }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close search") }

@@ -136,11 +136,23 @@ class ScreenshotTest {
         vm = AppViewModel(app)
     }
 
+    private fun ready(): Boolean = when (vm.tab.value) {
+        Tab.TODAY -> vm.articles.value != null
+        Tab.SOURCES -> vm.feeds.value.isNotEmpty()
+        Tab.SAVED -> vm.savedArticles.value != null
+        Tab.SETTINGS -> true
+    }
+
     private fun shot(name: String, prepare: () -> Unit = {}) {
         prepare()
         rule.setContent { AppRoot(vm) }
-        rule.waitUntil(20_000) { vm.articles.value != null }
+        rule.waitUntil(20_000) { ready() }
         rule.waitForIdle()
+        // Pictures decode on background threads: give them real time to arrive, then let animations settle.
+        repeat(12) {
+            Thread.sleep(250)
+            rule.waitForIdle()
+        }
         rule.mainClock.advanceTimeBy(600)
         rule.waitForIdle()
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
