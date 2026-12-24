@@ -164,7 +164,8 @@ private fun Content(context: Context, data: WidgetData) {
             }
         } else {
             LazyColumn(GlanceModifier.fillMaxSize()) {
-                items(data.stories, itemId = { it.id }) { s -> StoryCard(context, s) }
+                // Glance only accepts non-negative ids below 2^62; story ids are 64-bit hashes.
+                items(data.stories, itemId = { it.id and 0x3FFFFFFFFFFFFFFFL }) { s -> StoryCard(context, s) }
             }
         }
     }

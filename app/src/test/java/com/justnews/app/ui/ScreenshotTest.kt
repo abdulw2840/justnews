@@ -16,6 +16,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.compose
@@ -249,7 +252,10 @@ class ScreenshotTest {
         vm.tab.value = Tab.SETTINGS
         rule.setContent { AppRoot(vm) }
         settle()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Check now"))
+        rule.waitForIdle()
         rule.onNodeWithText("Check now").assertExists()
+        save("15-about")
     }
 
     @Test
