@@ -1,0 +1,2 @@
+• Country news is now optional: pick yours on first start or in Settings
+• The widget's refresh button now shows new headlines
