@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -201,9 +203,9 @@ fun <T> ConnectedChoice(
                 onCheckedChange = { onSelect(option) },
                 modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
                 shapes = shapes,
-                contentPadding = PaddingValues(horizontal = 6.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -218,3 +220,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.primary,
     )
 }
+
+/** One container colour for every segmented list, so rows read as tonal tiles on the page background. */
+@Composable
+fun listColors(): ListItemColors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)

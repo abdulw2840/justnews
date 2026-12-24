@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.justnews.app.data.Article
 import com.justnews.app.data.TextUtil
+import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.common.CategoryTag
 import com.justnews.app.ui.common.NewsImage
 import com.justnews.app.ui.common.SourceAvatar
@@ -303,7 +304,7 @@ fun ArticleRow(a: Article, index: Int, count: Int, act: CardActions, modifier: M
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             act.menu(a)
         },
-        shapes = ListItemDefaults.segmentedShapes(index, count),
+        colors = listColors(), shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = modifier.alpha(readAlpha(a, act)),
         leadingContent = {
             if (hasImage) {

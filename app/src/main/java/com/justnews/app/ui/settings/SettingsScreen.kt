@@ -99,6 +99,7 @@ import com.justnews.app.ui.AppViewModel
 import com.justnews.app.ui.Intents
 import com.justnews.app.ui.Route
 import com.justnews.app.ui.common.ConnectedChoice
+import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.home.BrandMark
 import com.justnews.app.ui.theme.SeedPalette
 
@@ -304,6 +305,7 @@ private fun ValueRow(shapes: ListItemShapes, icon: ImageVector, title: String, v
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
+        colors = listColors(),
         leadingContent = { LeadingIcon(icon) },
         supportingContent = { Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
@@ -315,6 +317,7 @@ private fun NavRow(shapes: ListItemShapes, icon: ImageVector, title: String, sub
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
+        colors = listColors(),
         leadingContent = { LeadingIcon(icon) },
         supportingContent = { Text(subtitle) },
         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
@@ -324,9 +327,9 @@ private fun NavRow(shapes: ListItemShapes, icon: ImageVector, title: String, sub
 @Composable
 private fun SwitchRow(shapes: ListItemShapes, icon: ImageVector, title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     SegmentedListItem(
-        checked = checked,
-        onCheckedChange = onChange,
+        onClick = { onChange(!checked) },
         shapes = shapes,
+        colors = listColors(),
         leadingContent = { LeadingIcon(icon) },
         supportingContent = { Text(subtitle) },
         trailingContent = {
@@ -346,6 +349,7 @@ private fun SwitchRow(shapes: ListItemShapes, icon: ImageVector, title: String, 
 private fun ChoiceItem(shapes: ListItemShapes, icon: ImageVector, title: String, control: @Composable () -> Unit) {
     SegmentedListItem(
         shapes = shapes,
+        colors = listColors(),
         leadingContent = { LeadingIcon(icon) },
         supportingContent = {
             Box(Modifier.padding(top = 8.dp)) { control() }

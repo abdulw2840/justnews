@@ -149,7 +149,7 @@ class ScreenshotTest {
         rule.waitUntil(20_000) { ready() }
         rule.waitForIdle()
         // Pictures decode on background threads: give them real time to arrive, then let animations settle.
-        repeat(12) {
+        repeat(24) {
             Thread.sleep(250)
             rule.waitForIdle()
         }

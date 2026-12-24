@@ -56,6 +56,7 @@ import com.justnews.app.data.SortOrder
 import com.justnews.app.data.TimeRange
 import com.justnews.app.ui.AppViewModel
 import com.justnews.app.ui.Intents
+import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.common.ConnectedChoice
 import com.justnews.app.ui.common.SourceAvatar
 
@@ -200,7 +201,7 @@ fun ArticleActionsSheet(a: Article, vm: AppViewModel, onDismiss: () -> Unit) {
                         action.run()
                         onDismiss()
                     },
-                    shapes = ListItemDefaults.segmentedShapes(i, actions.size),
+                    colors = listColors(), shapes = ListItemDefaults.segmentedShapes(i, actions.size),
                     leadingContent = { Icon(action.icon, null) },
                 ) { Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }

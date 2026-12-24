@@ -93,7 +93,7 @@ fun PrivacyScreen(vm: AppViewModel) {
             promises.forEachIndexed { i, p ->
                 item(key = "p$i") {
                     SegmentedListItem(
-                        shapes = ListItemDefaults.segmentedShapes(i, promises.size),
+                        colors = listColors(), shapes = ListItemDefaults.segmentedShapes(i, promises.size),
                         leadingContent = {
                             Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                                 Icon(Icons.Rounded.Check, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)

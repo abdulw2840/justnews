@@ -64,7 +64,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         db.execSQL("CREATE INDEX idx_articles_feed ON articles(feed_id, published DESC)")
         db.beginTransaction()
         try {
-            DefaultFeeds.all.forEachIndexed { i, p -> insertFeed(db, p.url, p.title, null, p.category, p.enabled, true, i) }
+            DefaultFeeds.all.forEachIndexed { i, p -> if (p.enabled) insertFeed(db, p.url, p.title, null, p.category, true, true, i) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -184,7 +184,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         var added = 0
         db.beginTransaction()
         try {
-            DefaultFeeds.all.forEachIndexed { i, p -> if (insertFeed(db, p.url, p.title, null, p.category, p.enabled, true, i) != -1L) added++ }
+            DefaultFeeds.all.forEachIndexed { i, p -> if (p.enabled && insertFeed(db, p.url, p.title, null, p.category, true, true, i) != -1L) added++ }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -380,7 +380,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         try {
             db.execSQL("DELETE FROM articles")
             db.execSQL("DELETE FROM feeds")
-            DefaultFeeds.all.forEachIndexed { i, p -> insertFeed(db, p.url, p.title, null, p.category, p.enabled, true, i) }
+            DefaultFeeds.all.forEachIndexed { i, p -> if (p.enabled) insertFeed(db, p.url, p.title, null, p.category, true, true, i) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()

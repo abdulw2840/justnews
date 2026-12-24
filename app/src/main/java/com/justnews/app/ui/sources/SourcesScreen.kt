@@ -64,6 +64,7 @@ import com.justnews.app.data.Feed
 import com.justnews.app.data.Preset
 import com.justnews.app.data.TextUtil
 import com.justnews.app.ui.AppViewModel
+import com.justnews.app.ui.common.listColors
 import com.justnews.app.ui.common.ConnectedChoice
 import com.justnews.app.ui.common.EmptyState
 import com.justnews.app.ui.common.SourceAvatar
@@ -261,7 +262,7 @@ private fun FeedRow(f: Feed, index: Int, count: Int, vm: AppViewModel, onClick: 
     val error = f.enabled && f.lastError != null
     SegmentedListItem(
         onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(index, count),
+        colors = listColors(), shapes = ListItemDefaults.segmentedShapes(index, count),
         leadingContent = { SourceAvatar(f.title, size = 40.dp) },
         supportingContent = {
             Text(
@@ -289,7 +290,7 @@ private fun FeedRow(f: Feed, index: Int, count: Int, vm: AppViewModel, onClick: 
 private fun CatalogRow(p: Preset, index: Int, count: Int, onAdd: () -> Unit) {
     SegmentedListItem(
         onClick = onAdd,
-        shapes = ListItemDefaults.segmentedShapes(index, count),
+        colors = listColors(), shapes = ListItemDefaults.segmentedShapes(index, count),
         leadingContent = { SourceAvatar(p.title, size = 40.dp) },
         supportingContent = { Text(TextUtil.host(p.url), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = { FilledTonalButton(onClick = onAdd) { Text("Add") } },
