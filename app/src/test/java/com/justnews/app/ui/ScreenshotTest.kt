@@ -283,6 +283,23 @@ class ScreenshotTest {
         rule.waitForIdle()
     }
 
+    private fun collectionItems(rv: android.widget.RemoteViews): android.widget.RemoteViews.RemoteCollectionItems? {
+        val field = android.widget.RemoteViews::class.java.getDeclaredField("mActions").apply { isAccessible = true }
+        for (action in (field.get(rv) as? List<*>).orEmpty()) {
+            if (action == null) continue
+            val f = action.javaClass.declaredFields.firstOrNull { it.type == android.widget.RemoteViews.RemoteCollectionItems::class.java } ?: continue
+            f.isAccessible = true
+            return f.get(action) as? android.widget.RemoteViews.RemoteCollectionItems
+        }
+        return null
+    }
+
+    private fun findList(v: View): android.widget.AbsListView? {
+        if (v is android.widget.AbsListView) return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findList(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
     /**
      * The real home-screen widget, built by Glance and drawn the way a launcher would. Android 13's widget
      * framework is used because newer ones only attach list rows inside a real launcher.
@@ -292,18 +309,25 @@ class ScreenshotTest {
     fun widget() {
         val density = app.resources.displayMetrics.density
         for ((name, w, h) in listOf(Triple("13-widget", 340, 380), Triple("14-widget-small", 300, 230))) {
-            val composed = runBlocking { HeadlinesWidget().compose(app, size = DpSize(w.dp, h.dp)) }
-            // Send it through a parcel, as it travels to a launcher.
-            val parcel = android.os.Parcel.obtain()
-            composed.writeToParcel(parcel, 0)
-            parcel.setDataPosition(0)
-            val views = android.widget.RemoteViews.CREATOR.createFromParcel(parcel)
-            parcel.recycle()
+            val views = runBlocking { HeadlinesWidget().compose(app, size = DpSize(w.dp, h.dp)) }
             val pw = (w * density).toInt()
             val ph = (h * density).toInt()
             val parent = FrameLayout(app)
             val child = views.apply(app, parent)
             parent.addView(child, FrameLayout.LayoutParams(pw, ph))
+            // A launcher attaches the list rows from the widget's collection items; the test does the same.
+            val items = collectionItems(views)
+            findList(parent)?.let { list ->
+                if (list.adapter == null && items != null) {
+                    list.adapter = object : android.widget.BaseAdapter() {
+                        override fun getCount() = items.itemCount
+                        override fun getItem(position: Int): Any = position
+                        override fun getItemId(position: Int) = items.getItemId(position)
+                        override fun getView(position: Int, convertView: View?, parentView: android.view.ViewGroup): View =
+                            items.getItemView(position).apply(app, parentView)
+                    }
+                }
+            }
             repeat(3) {
                 parent.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY))
                 parent.layout(0, 0, pw, ph)

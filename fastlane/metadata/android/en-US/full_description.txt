@@ -1,0 +1,21 @@
+Just News follows the news sources you choose over RSS and Atom, and keeps everything on your phone.
+
+<b>Ready to read</b>
+* 78 trusted sources on from the start, 82 more under Discover
+* 13 categories, including Geopolitics
+* Magazine, cards, mosaic and list layouts
+* Filters by time, source, unread, pictures and hidden words
+* Pictures and source logos, even when a feed has none
+* A reader that loads the full story and keeps it for offline
+* Headlines widget with a refresh button
+
+<b>Your sources</b>
+* Add any website or RSS/Atom feed; the feed is found for you
+* Import and export OPML
+
+<b>Private by design</b>
+* No accounts, ads, analytics or crash reporters
+* Talks only to your sources, over HTTPS, with no cookies and no referrer
+* Tracking codes removed from every link
+* Nothing from a web page ever runs while you read
+* Updates itself from GitHub, only if you turn it on
