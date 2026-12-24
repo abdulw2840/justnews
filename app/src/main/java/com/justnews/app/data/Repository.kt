@@ -94,7 +94,7 @@ class Repository(
     private class One(val added: Int, val stripped: Int, val failed: Boolean)
 
     /** Downloads one source and stores its new stories. Never throws (except cancellation). */
-    suspend fun refreshOne(feed: FeedRef, cutoff: Long): One {
+    private suspend fun refreshOne(feed: FeedRef, cutoff: Long): One {
         val now = System.currentTimeMillis()
         return try {
             val res = Net.get(feed.url, feed.etag, feed.modified)

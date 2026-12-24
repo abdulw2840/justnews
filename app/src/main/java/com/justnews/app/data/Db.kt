@@ -133,7 +133,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
             if (c.moveToFirst()) {
                 val existing = c.getLong(0)
                 // Adding a source again switches it back on.
-                db.execSQL("UPDATE feeds SET enabled = 1 WHERE id = ?", arrayOf(existing))
+                db.execSQL("UPDATE feeds SET enabled = 1 WHERE id = ?", arrayOf<Any?>(existing))
                 return existing
             }
         }
@@ -141,22 +141,22 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
     }
 
     fun updateFeed(id: Long, title: String, category: String, enabled: Boolean) {
-        writableDatabase.execSQL("UPDATE feeds SET title = ?, category = ?, enabled = ? WHERE id = ?", arrayOf(title, category, if (enabled) 1 else 0, id))
+        writableDatabase.execSQL("UPDATE feeds SET title = ?, category = ?, enabled = ? WHERE id = ?", arrayOf<Any?>(title, category, if (enabled) 1 else 0, id))
         notifyChanged()
     }
 
     fun setFeedEnabled(id: Long, enabled: Boolean) {
-        writableDatabase.execSQL("UPDATE feeds SET enabled = ? WHERE id = ?", arrayOf(if (enabled) 1 else 0, id))
+        writableDatabase.execSQL("UPDATE feeds SET enabled = ? WHERE id = ?", arrayOf<Any?>(if (enabled) 1 else 0, id))
         notifyChanged()
     }
 
     fun setCategoryEnabled(category: String, enabled: Boolean) {
-        writableDatabase.execSQL("UPDATE feeds SET enabled = ? WHERE category = ?", arrayOf(if (enabled) 1 else 0, category))
+        writableDatabase.execSQL("UPDATE feeds SET enabled = ? WHERE category = ?", arrayOf<Any?>(if (enabled) 1 else 0, category))
         notifyChanged()
     }
 
     fun renameCategory(from: String, to: String) {
-        writableDatabase.execSQL("UPDATE feeds SET category = ? WHERE category = ?", arrayOf(to, from))
+        writableDatabase.execSQL("UPDATE feeds SET category = ? WHERE category = ?", arrayOf<Any?>(to, from))
         notifyChanged()
     }
 
@@ -167,10 +167,10 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         try {
             val keep = db.rawQuery("SELECT COUNT(*) FROM articles WHERE feed_id = ? AND saved = 1", arrayOf(id.toString())).use { it.moveToFirst() && it.getInt(0) > 0 }
             if (keep) {
-                db.execSQL("DELETE FROM articles WHERE feed_id = ? AND saved = 0", arrayOf(id))
-                db.execSQL("UPDATE feeds SET url = 'removed:' || id || ':' || url, enabled = 0, builtin = 0 WHERE id = ?", arrayOf(id))
+                db.execSQL("DELETE FROM articles WHERE feed_id = ? AND saved = 0", arrayOf<Any?>(id))
+                db.execSQL("UPDATE feeds SET url = 'removed:' || id || ':' || url, enabled = 0, builtin = 0 WHERE id = ?", arrayOf<Any?>(id))
             } else {
-                db.execSQL("DELETE FROM feeds WHERE id = ?", arrayOf(id))
+                db.execSQL("DELETE FROM feeds WHERE id = ?", arrayOf<Any?>(id))
             }
             db.setTransactionSuccessful()
         } finally {
@@ -202,16 +202,16 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         }
         val db = writableDatabase
         db.update("feeds", v, "id = ?", arrayOf(id.toString()))
-        if (!site.isNullOrBlank()) db.execSQL("UPDATE feeds SET site = ? WHERE id = ? AND site IS NULL", arrayOf(site, id))
-        if (!title.isNullOrBlank()) db.execSQL("UPDATE feeds SET title = ? WHERE id = ? AND title = ''", arrayOf(title, id))
+        if (!site.isNullOrBlank()) db.execSQL("UPDATE feeds SET site = ? WHERE id = ? AND site IS NULL", arrayOf<Any?>(site, id))
+        if (!title.isNullOrBlank()) db.execSQL("UPDATE feeds SET title = ? WHERE id = ? AND title = ''", arrayOf<Any?>(title, id))
     }
 
     fun touchFeed(id: Long, now: Long) {
-        writableDatabase.execSQL("UPDATE feeds SET last_fetch = ?, last_error = NULL WHERE id = ?", arrayOf(now, id))
+        writableDatabase.execSQL("UPDATE feeds SET last_fetch = ?, last_error = NULL WHERE id = ?", arrayOf<Any?>(now, id))
     }
 
     fun setFeedError(id: Long, message: String, now: Long) {
-        writableDatabase.execSQL("UPDATE feeds SET last_fetch = ?, last_error = ? WHERE id = ?", arrayOf(now, message, id))
+        writableDatabase.execSQL("UPDATE feeds SET last_fetch = ?, last_error = ? WHERE id = ?", arrayOf<Any?>(now, message, id))
     }
 
     // ---- stories --------------------------------------------------------------------------------------------
@@ -316,8 +316,8 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
 
     fun saveFullContent(id: Long, html: String, image: String?) {
         val db = writableDatabase
-        db.execSQL("UPDATE articles SET content = ?, full = 1 WHERE id = ?", arrayOf(html, id))
-        if (!image.isNullOrBlank()) db.execSQL("UPDATE articles SET image = ? WHERE id = ? AND image IS NULL", arrayOf(image, id))
+        db.execSQL("UPDATE articles SET content = ?, full = 1 WHERE id = ?", arrayOf<Any?>(html, id))
+        if (!image.isNullOrBlank()) db.execSQL("UPDATE articles SET image = ? WHERE id = ? AND image IS NULL", arrayOf<Any?>(image, id))
         notifyChanged()
     }
 
@@ -326,7 +326,7 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
         val db = writableDatabase
         db.beginTransaction()
         try {
-            ids.chunked(500).forEach { db.execSQL("UPDATE articles SET read = ? WHERE id IN (${it.joinToString(",")})", arrayOf(if (read) 1 else 0)) }
+            ids.chunked(500).forEach { db.execSQL("UPDATE articles SET read = ? WHERE id IN (${it.joinToString(",")})", arrayOf<Any?>(if (read) 1 else 0)) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -346,14 +346,14 @@ class Db(context: Context) : SQLiteOpenHelper(context.applicationContext, "justn
     }
 
     fun setSaved(id: Long, saved: Boolean) {
-        writableDatabase.execSQL("UPDATE articles SET saved = ? WHERE id = ?", arrayOf(if (saved) 1 else 0, id))
+        writableDatabase.execSQL("UPDATE articles SET saved = ? WHERE id = ?", arrayOf<Any?>(if (saved) 1 else 0, id))
         notifyChanged()
     }
 
     /** Drops stories older than the cutoff (except saved ones) and keeps the database from growing without bound. */
     fun prune(cutoff: Long, maxUnsaved: Int = 6000) {
         val db = writableDatabase
-        if (cutoff > 0) db.execSQL("DELETE FROM articles WHERE saved = 0 AND published < ?", arrayOf(cutoff))
+        if (cutoff > 0) db.execSQL("DELETE FROM articles WHERE saved = 0 AND published < ?", arrayOf<Any?>(cutoff))
         db.execSQL(
             "DELETE FROM articles WHERE saved = 0 AND id NOT IN (SELECT id FROM articles WHERE saved = 0 ORDER BY published DESC LIMIT $maxUnsaved)",
         )
