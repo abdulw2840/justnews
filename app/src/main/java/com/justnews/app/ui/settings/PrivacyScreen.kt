@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justnews.app.data.TextUtil
 import com.justnews.app.ui.AppViewModel
+import com.justnews.app.ui.common.listColors
 
 private class Promise(val title: String, val body: String)
 
