@@ -299,6 +299,16 @@ class ScreenshotTest {
                 parent.layout(0, 0, pw, ph)
                 shadowOf(android.os.Looper.getMainLooper()).idle()
             }
+            val tree = StringBuilder()
+            fun dump(v: View, depth: Int) {
+                tree.append("  ".repeat(depth)).append(v.javaClass.simpleName).append(' ').append(v.width).append('x').append(v.height)
+                if (v is android.widget.AdapterView<*>) tree.append(" adapter=").append(v.adapter?.javaClass?.name).append(" count=").append(v.adapter?.count)
+                if (v is android.widget.TextView) tree.append(" \"").append(v.text).append('"')
+                tree.append('\n')
+                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) dump(v.getChildAt(i), depth + 1)
+            }
+            dump(parent, 0)
+            File(outDir, "$name-tree.txt").writeText(tree.toString())
             val bmp = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888)
             parent.draw(Canvas(bmp))
             File(outDir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
