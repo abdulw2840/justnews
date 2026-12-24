@@ -54,6 +54,8 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: app/build/screenshots/*.png
+          path: |
+            app/build/screenshots/*
+            app/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: ignore
           retention-days: 14
