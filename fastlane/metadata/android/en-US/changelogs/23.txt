@@ -1,0 +1,3 @@
+• Text-only cards look right in dark mode
+• Source logos no longer show as empty tiles
+• The reader no longer repeats the headline or lead picture
