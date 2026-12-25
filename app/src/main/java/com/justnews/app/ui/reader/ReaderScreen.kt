@@ -159,6 +159,7 @@ fun ReaderScreen(vm: AppViewModel) {
 
     Surface(Modifier.fillMaxSize().nestedScroll(toolbarScroll), color = MaterialTheme.colorScheme.background) {
         if (a == null) return@Surface
+        val tidied = remember(ui.blocks, ui.image, a.image, a.title) { com.justnews.app.data.Reader.tidy(ui.blocks, a.title, ui.image ?: a.image) }
         Box(Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
@@ -170,7 +171,7 @@ fun ReaderScreen(vm: AppViewModel) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item(key = "head") {
-                    val heroUrl = ui.image ?: a.image
+                    val heroUrl = tidied.first
                     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             com.justnews.app.ui.common.SourceLogo(a.feedTitle, a.logo, imagesAllowed, size = 32.dp)
@@ -201,7 +202,7 @@ fun ReaderScreen(vm: AppViewModel) {
                         }
                     }
                 }
-                itemsIndexed(ui.blocks, key = { i, _ -> "b$i" }) { _, block ->
+                itemsIndexed(tidied.second, key = { i, _ -> "b$i" }) { _, block ->
                     Box(Modifier.padding(horizontal = 20.dp)) { BlockView(block, style, imagesAllowed) }
                 }
                 item(key = "foot") {
@@ -243,7 +244,16 @@ fun ReaderScreen(vm: AppViewModel) {
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp),
             ) {
                 IconButton(onClick = { vm.pop() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-                IconToggleButton(checked = a.saved, onCheckedChange = { vm.toggleSaved(a) }, shapes = IconButtonDefaults.toggleableShapes()) {
+                IconToggleButton(
+                    checked = a.saved,
+                    onCheckedChange = { vm.toggleSaved(a) },
+                    shapes = IconButtonDefaults.toggleableShapes(),
+                    colors = IconButtonDefaults.iconToggleButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        checkedContainerColor = MaterialTheme.colorScheme.primary,
+                        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
                     Icon(if (a.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (a.saved) "Remove from saved" else "Save for later")
                 }
                 IconButton(onClick = { Intents.share(context, a) }) { Icon(Icons.Rounded.Share, "Share") }

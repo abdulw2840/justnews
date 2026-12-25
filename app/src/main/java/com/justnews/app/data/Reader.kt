@@ -55,6 +55,45 @@ object Reader {
     private val whitespaceRun = Regex("\\s+")
     private val lineBreakPad = Regex(" ?\n ?")
 
+    private val sizeSuffix = Regex("(?i)-\\d{2,4}x\\d{2,4}(?=\\.[a-z]{3,4}$)")
+
+    /** What identifies a picture across sizes and crops: its longest id-like path segment, or its path. */
+    internal fun pictureKey(url: String): String {
+        val path = url.substringAfter("://").substringAfter('/').substringBefore('?').substringBefore('#').lowercase()
+        val segments = path.split('/').map { sizeSuffix.replace(it, "") }
+        val id = segments.filter { it.length >= 16 }.maxByOrNull { it.length }
+        return id ?: path
+    }
+
+    private fun plain(spans: List<Span>) = spans.joinToString("") { it.text }.lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * Removes what the reader already shows above the story: a repeat of the headline, and the lead picture when it
+     * is the same as the header picture. In that case the story's own copy becomes the header picture, because the
+     * preview image sites declare often carries their logo stamped on it.
+     */
+    fun tidy(blocks: List<Block>, title: String, hero: String?): Pair<String?, List<Block>> {
+        val t = title.lowercase().filter { it.isLetterOrDigit() }
+        var header = hero
+        val out = ArrayList<Block>(blocks.size)
+        blocks.forEachIndexed { i, b ->
+            if (i < 5) {
+                val text = when (b) {
+                    is Block.Heading -> plain(b.spans)
+                    is Block.Para -> plain(b.spans)
+                    else -> null
+                }
+                if (text != null && text.length > 15 && t.length > 15 && (text == t || t.startsWith(text) || text.startsWith(t))) return@forEachIndexed
+                if (b is Block.Picture && hero != null && pictureKey(b.url) == pictureKey(hero)) {
+                    header = b.url
+                    return@forEachIndexed
+                }
+            }
+            out += b
+        }
+        return header to out
+    }
+
     /** Blocks for a fragment that came inside the feed itself. */
     fun fromFragment(html: String, baseUrl: String?): List<Block> {
         val doc = Jsoup.parseBodyFragment(html, baseUrl.orEmpty())

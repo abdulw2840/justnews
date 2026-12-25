@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,12 +85,12 @@ fun hashOf(text: String): Int = text.lowercase().hashCode().absoluteValue
 @Composable
 fun toneFor(hash: Int): Pair<Color, Color> {
     val c = MaterialTheme.colorScheme
-    return when (hash % 5) {
+    // Only container tones: the plain accent colours turn almost white in dark themes.
+    return when (hash % 4) {
         0 -> c.primaryContainer to c.onPrimaryContainer
         1 -> c.secondaryContainer to c.onSecondaryContainer
         2 -> c.tertiaryContainer to c.onTertiaryContainer
-        3 -> c.primary to c.onPrimary
-        else -> c.tertiary to c.onTertiary
+        else -> c.surfaceContainerHighest to c.onSurface
     }
 }
 
@@ -239,23 +240,28 @@ fun listColors(): ListItemColors = ListItemDefaults.segmentedColors(containerCol
 @Composable
 fun SourceLogo(name: String, logo: String?, enabled: Boolean, modifier: Modifier = Modifier, size: Dp = 28.dp) {
     var usable by remember(logo) { mutableStateOf(true) }
+    var loaded by remember(logo) { mutableStateOf(false) }
     if (logo == null || !enabled || !usable) {
         SourceAvatar(name, modifier, size)
         return
     }
     val context = LocalContext.current
-    val request = remember(logo) { ImageRequest.Builder(context).data(logo).crossfade(true).build() }
-    Box(
-        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Color.White),
-        contentAlignment = Alignment.Center,
-    ) {
-        AsyncImage(
-            model = request,
-            contentDescription = name,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize().padding(size * 0.1f),
-            onSuccess = { st -> if (st.painter.intrinsicSize.width in 1f..31f) usable = false },
-            onError = { usable = false },
-        )
+    val request = remember(logo) { ImageRequest.Builder(context).data(logo).build() }
+    // The letter badge shows until the logo is really drawn, so a slow or broken logo never leaves an empty tile.
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        if (!loaded) SourceAvatar(name, Modifier, size)
+        Box(
+            Modifier.fillMaxSize().alpha(if (loaded) 1f else 0f).clip(RoundedCornerShape(size * 0.3f)).background(Color.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            AsyncImage(
+                model = request,
+                contentDescription = name,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(size * 0.1f),
+                onSuccess = { st -> if (st.painter.intrinsicSize.width in 1f..31f) usable = false else loaded = true },
+                onError = { usable = false },
+            )
+        }
     }
 }
